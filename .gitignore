@@ -120,3 +120,7 @@ src/UniPass.FaceService/tests/images/
 active-endpoint.txt
 launcher-status.log
 
+
+!/UniPass-Deliverables/
+!/UniPass-Deliverables/Android/
+!/UniPass-Deliverables/Android/UniPass-Debug.apk
