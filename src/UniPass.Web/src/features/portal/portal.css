@@ -1,0 +1,171 @@
+.portal {
+  scroll-margin-top: 6rem;
+  min-width: 0;
+}
+.portal .panel,
+.operation,
+.operation form,
+.campus-rows {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.portal label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  min-width: 0;
+  text-align: left;
+}
+.portal .input {
+  max-width: 100%;
+  width: 100%;
+  min-width: 0;
+}
+.portal textarea.input {
+  height: auto;
+  padding: 0.75rem;
+}
+.portal input[type='checkbox'] {
+  height: 1.4rem;
+  width: 1.4rem;
+}
+.portal .row,
+.portal .between {
+  flex-wrap: wrap;
+}
+.portal .row {
+  align-items: end;
+}
+.operation {
+  border-inline-start: 3px solid #13897d;
+  padding-inline-start: 1rem;
+}
+.record-bar,
+.record-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+}
+.record-bar {
+  border-block: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  padding-block: 1rem;
+}
+.record-filters {
+  flex: 1 1 30rem;
+  min-width: 0;
+}
+.record-bar label {
+  flex: 1 1 9rem;
+}
+.portal-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+}
+.campus-rows {
+  padding: 0;
+  list-style: none;
+  margin: 0;
+}
+.campus-rows li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  padding-bottom: 0.85rem;
+}
+.campus-rows li > div {
+  min-width: 0;
+  flex: 1 1 20rem;
+}
+.campus-rows small {
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+.campus-rows a {
+  display: block;
+}
+.portal,
+.portal .badge,
+.campus-rows p {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.portal .badge {
+  max-width: 100%;
+}
+@media (max-width: 540px) {
+  .portal .row > * {
+    width: 100%;
+  }
+  .portal .btn {
+    white-space: normal;
+  }
+  .record-bar label {
+    flex-basis: 100%;
+  }
+}
+
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+  max-width: 38rem;
+  text-align: center;
+  margin: 1rem 0;
+}
+.month-grid button,
+.inbox-detail {
+  border-radius: 0.65rem;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  color: inherit;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  padding: 0.5rem 0.1rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+.month-grid small {
+  display: block;
+  font-weight: 700;
+}
+.month-grid button[aria-pressed='true'] {
+  background: #096457;
+  color: white;
+}
+.inbox-detail {
+  padding: 1rem;
+  cursor: auto;
+  overflow-wrap: anywhere;
+}
+.report-totals {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+.report-totals meter {
+  display: block;
+  width: 100%;
+  height: 1rem;
+}
+@media (pointer: coarse), (max-width: 640px) {
+  .portal :is(button, .input, select),
+  summary,
+  .campus-rows a {
+    min-height: 44px;
+  }
+  .portal input,
+  .portal textarea,
+  .portal select {
+    font-size: 1rem;
+  }
+  .campus-rows a {
+    display: inline-flex;
+    align-items: center;
+    margin-right: 1rem;
+  }
+}

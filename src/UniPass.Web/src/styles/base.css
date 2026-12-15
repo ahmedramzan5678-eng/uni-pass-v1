@@ -1,0 +1,62 @@
+@import '@fontsource-variable/inter/index.css';
+@import 'tailwindcss';
+@custom-variant dark (&:is(.dark *));
+@theme {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --color-navy: #102b50;
+  --color-action: #2563eb;
+  --color-surface: #ffffff;
+  --color-soft: #eff4fa;
+  --color-success: #16a34a;
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
+  --color-muted: #64748b;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-dialog: 16px;
+}
+:root {
+  --paper: #fff;
+  --bg: #f3f6fb;
+  --ink: #102b50;
+  --sub: #506581;
+  --line: #dbe4f0;
+  --link: #1d53ca;
+  --tint: #edf4ff;
+  --bad: #b42323;
+  --good: #12683c;
+  --shade: 0 3px 12px #102b5006;
+  --focus: #2563eb;
+}
+:root.dark {
+  color-scheme: dark;
+  --paper: #142640;
+  --bg: #0b192e;
+  --ink: #f0f6ff;
+  --sub: #b1c4df;
+  --line: #334b68;
+  --link: #9cc3ff;
+  --tint: #19375e;
+  --bad: #ffa7a7;
+  --good: #7ee1a2;
+  --focus: #90bafa;
+}
+body {
+  font: 14px/1.55 var(--font-sans);
+  background: var(--bg);
+  color: var(--ink);
+  margin: 0;
+}
+*:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after,
+  *::before {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}

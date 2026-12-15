@@ -1,0 +1,9 @@
+// Use the installed Android SDK with no runtime or plugin downloads.
+tasks.register('assembleDebug', Exec) {
+    workingDir projectDir
+    commandLine 'pwsh', '-NoProfile', '-File', 'Build-Debug.ps1'
+}
+tasks.register('verifyEndpoint', Exec) {
+    workingDir projectDir
+    commandLine 'pwsh', '-NoProfile', '-File', 'Verify-Endpoint.ps1'
+}

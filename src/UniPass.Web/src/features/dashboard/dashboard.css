@@ -1,0 +1,115 @@
+.welcome {
+  padding: 26px 28px;
+  background: #123665;
+  color: white;
+  border-radius: 12px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  gap: 20px;
+}
+.welcome:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    repeating-radial-gradient(
+      ellipse 54% 250% at 99% 165%,
+      transparent 0 22px,
+      #91bfff32 23px,
+      transparent 24px
+    ),
+    linear-gradient(110deg, #102e59, #204f92);
+  mask-image: linear-gradient(105deg, transparent 25%, black);
+}
+.welcome h2 {
+  font-size: 23px;
+}
+.welcome p {
+  color: #c6defd;
+  margin-top: 5px;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.metrics.n4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.metric.panel {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.metric-icon {
+  background: var(--tint);
+  color: var(--link);
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+.metric:nth-child(3n + 2) .metric-icon {
+  background: #e8f8f3;
+  color: #087253;
+}
+.metric:nth-child(3n + 3) .metric-icon {
+  background: #f0ebff;
+  color: #6b48bb;
+}
+.metric p {
+  font-weight: 550;
+  color: var(--ink);
+}
+.metric strong {
+  font-size: 24px;
+}
+.metric small {
+  margin-top: 4px;
+}
+.badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--link);
+  background: var(--tint);
+  border-radius: 6px;
+  padding: 5px 9px;
+}
+@media (max-width: 1250px) {
+  .metrics.n4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 850px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .metrics,
+  .metrics.n4 {
+    gap: 10px;
+  }
+  .metric.panel {
+    align-items: start;
+    gap: 9px;
+    flex-direction: column;
+    padding: 14px;
+  }
+  .metric-icon {
+    width: 32px;
+    height: 32px;
+  }
+  .metric p {
+    font-size: 13px;
+  }
+  .welcome {
+    padding: 20px;
+  }
+}

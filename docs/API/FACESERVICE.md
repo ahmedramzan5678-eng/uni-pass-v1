@@ -1,0 +1,5 @@
+# FaceService operation
+
+Use the root startup guide. The private verifier binds to 127.0.0.1 on port 5001 through Waitress. It needs the YuNet and SFace files listed in models/face/MODEL_MANIFEST.md. Keep the authenticated health probe private. The C# verifier client permits only loopback, rejects malformed replies, checks the feature contract and correlates results. Enrollment is limited to the designated clerk with confirmed consent and an eligible demo identity. Protected features stay server-side. Use DELETE on the authorized reference endpoint to withdraw eligibility. Do not send frames, comparison material or service keys to logs or reports.
+
+The isolated tests use an existing permitted test fixture and synthetic inputs only. The station test uses synthetic browser media with real Kestrel, Waitress and SQL. Front-camera performance on Android, representative errors across different people, resistance to presentation attacks and any retention schedule remain unverified. Do not collect real biometric data under this procedure.

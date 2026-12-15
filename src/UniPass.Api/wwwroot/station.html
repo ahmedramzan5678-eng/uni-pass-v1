@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>UniPass • Attendance station</title>
+  <link rel="stylesheet" href="/station.css">
+  <script src="/station.js" defer></script>
+</head>
+<body>
+  <header><strong><span class="mark">U</span> UniPass</strong><span class="tag">DEMO MODE</span></header>
+  <main>
+    <nav aria-label="Station type">
+      <a id="cameraLink" href="#camera">Camera station</a>
+      <a id="readerLink" href="#reader">Reader simulator</a>
+    </nav>
+    <section>
+      <div id="preview">
+        <video muted autoplay playsinline></video>
+        <div id="target"></div>
+        <span id="placeholder">Camera off</span>
+      </div>
+      <div id="panel">
+        <h1 id="title">Verify attendance</h1>
+        <p id="hint">Use the dedicated camera and the code from the reader. Only the permitted synthetic fixture is approved for this demo.</p>
+        <form autocomplete="off">
+          <label>Registered device ID<input id="device" required spellcheck="false" maxlength="36"></label>
+          <label>Device credential<input id="key" type="password" required autocomplete="off" maxlength="64"></label>
+          <label id="attemptField">Scan transaction ID<input id="attempt" spellcheck="false" maxlength="36"></label>
+          <div id="readerFields" hidden>
+            <label>Class session ID<input id="session" type="number" min="1" step="1"></label>
+            <label>Simulated card code<input id="card" placeholder="DEMO-0001" maxlength="29"></label>
+          </div>
+          <div class="buttons">
+            <button id="start" type="button">Enable camera</button>
+            <button id="submit" disabled>Capture and verify</button>
+            <button type="button" id="reset">Reset</button>
+          </div>
+        </form>
+        <p role="status" aria-live="polite" id="message">Waiting for a scan.</p>
+        <output id="ticket"></output>
+      </div>
+    </section>
+    <footer>Supervised demonstration &nbsp;·&nbsp; No offline attendance &nbsp;·&nbsp; Credentials stay in this tab only</footer>
+  </main>
+</body>
+</html>

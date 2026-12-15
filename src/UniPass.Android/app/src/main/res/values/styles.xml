@@ -1,0 +1,12 @@
+<resources>
+<style name="UniPass" parent="android:style/Theme.Material.NoActionBar">
+ <item name="android:fontFamily">sans</item>
+ <item name="android:windowBackground">@drawable/launch</item>
+ <item name="android:statusBarColor">#102B50</item>
+ <item name="android:navigationBarColor">#102B50</item>
+ <item name="android:colorAccent">#18BBA9</item>
+ <item name="android:windowSplashScreenBackground">#102B50</item>
+ <item name="android:windowSplashScreenAnimatedIcon">@drawable/badge</item>
+</style>
+<color name="navy">#102B50</color>
+</resources>

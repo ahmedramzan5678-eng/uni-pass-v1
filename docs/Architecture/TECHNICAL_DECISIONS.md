@@ -1,0 +1,82 @@
+# UniPass technical decisions
+
+## Pre-hardware update · 14 December 2026
+
+This revision governs conflicts with the older stage record below. The owner selected one role per account and permanent academic links. The owner assigned Administrator review of both Student and Teacher leave. The pre-hardware brief requires a teacher request followed by Administrator approval before any correction changes a record. Pending and rejected requests preserve the original. Staff roles remain mutually exclusive. Invitation codes are single-use, expire after 24 hours and rotate on resend. No user-facing password provisioning by Administrators.
+
+The existing timetable cancellation and leave decisions govern the effective class register. A cancelled class takes precedence. Approved student leave replaces a missing or absent mark in the effective display for the scheduled UTC day. Historical evidence is retained. There is no automatic absence or late rule. The raw history remains distinct from the effective register. A teacher must confirm personal verification with a reason during the window. Five mismatches prompt review without creating a successful mark.
+
+The owner requires an Administrator to approve each visit before Security Staff can record entry. Identical names do not establish visitor identity. One visit cannot enter or exit twice. Additional visitor identification, leave overlap exceptions, business time zone, quotas, fines, appeals, external messaging, sensitive retention and live operating thresholds need institution review.
+
+---
+## Baseline reviewed 11 December 2026
+
+**Approved by the project owner:** C#, ASP.NET Core Web API, .NET 10 LTS subject to compatibility, SQL Server as the single primary database, EF Core, HTML/CSS/JavaScript/Bootstrap, Python/OpenCV evaluation, a C# RFID simulator and one dedicated Android Chrome camera station. Visual Studio and VS Code are both supported choices. The table gives engineering recommendations within those decisions. Approval of significant architectural changes remains with the owner.
+
+### Version and compatibility register
+
+| Component | Recommended baseline | Evidence, rationale and remaining check |
+|---|---|---|
+| C# and ASP.NET Core | Target net10.0, C# 14, .NET SDK 10.0.405 and ASP.NET Core runtime 10.0.16 | .NET 10 is an LTS line supported to 14 November 2028. The December SDK and runtime share a supported release. The SDK patch and runtime patch use different numbering. Recheck current security servicing before installation. [Downloads](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) · [Lifecycle](https://dotnet.microsoft.com/en-us/platform/support/policy) |
+| EF Core, SQL Server provider and Identity | 10.0.16 for EF Core runtime, SqlServer, Design, local dotnet-ef tool and Identity.EntityFrameworkCore | Use one EF patch throughout. Design and CLI are development tools. The SQL Server provider targets net10.0 and declares Microsoft.Data.SqlClient >= 6.1.8. Resolve transitive versions with NuGet, inspect advisories and lock the restored graph. [Provider](https://www.nuget.org/packages/Microsoft.EntityFrameworkCore.SqlServer/10.0.16) · [Design](https://www.nuget.org/packages/Microsoft.EntityFrameworkCore.Design/10.0.16) · [CLI](https://www.nuget.org/packages/dotnet-ef/10.0.16) · [Identity](https://www.nuget.org/packages/Microsoft.AspNetCore.Identity.EntityFrameworkCore/10.0.16) |
+| SQL Server | SQL Server 2025 Express, one UniPass database, compatibility level 170 | The workspace already has this engine family. Use Express for the semester demonstration and verify its capacity against the eventual pilot. Configure both database and EF SQL-generation compatibility explicitly. Check engine servicing, migrations, collation and real-provider semantics. [Editions](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) · [Levels](https://learn.microsoft.com/en-us/sql/t-sql/statements/alter-database-transact-sql-compatibility-level) · [Provider behavior](https://learn.microsoft.com/en-us/ef/core/providers/sql-server/) |
+| Editor | VS Code with the .NET CLI, or a serviced Visual Studio 2026 version supporting the selected SDK feature band | The SDK 10.0.4xx band is paired with VS 18.9 / 18.11 LTSC in Microsoft’s matrix. Validate the installed IDE/build combination before locking it. [SDK and IDE matrix](https://learn.microsoft.com/en-us/dotnet/core/porting/versioning-sdk-msbuild-vs) |
+| Responsive frontend | Bootstrap 5.3.9 compiled CSS and bundled JS, native HTML and JavaScript | Serve pinned assets from the application so campus Wi-Fi need only reach UniPass. No browser build pipeline is necessary for this baseline. [Bootstrap distribution](https://getbootstrap.com/docs/5.3/getting-started/download/) |
+| Camera | Actual front-facing camera through MediaDevices in supported Android Chrome | Platform API requires trusted HTTPS and permission. Exact phone, OS and browser build are PENDING. Browser documentation establishes the API contract, while acceptance requires physical capture, selection and stream cleanup. [Camera requirements](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) |
+| Face runtime | Standard 64-bit CPython 3.13.x and opencv-python-headless 4.13.0.92 as an evaluation baseline | Published Windows x64 ABI wheel and documented Python 3.13 support. Use a current serviced interpreter within the line. Let the resolver select a compatible NumPy 2.x wheel, record its exact version and hash, then test import and model load. The laptop receives image bytes from the phone, so desktop GUI support is unnecessary. [OpenCV distribution and wheels](https://pypi.org/project/opencv-python-headless/4.13.0.92/) |
+| Private Python HTTP interface | Proposed Flask 3.1.3 and Waitress 3.0.2 in the same verifier process | Both target supported CPython versions including the chosen line. Waitress supports Windows. This pair supplies HTTP routing and local serving only. Confirm dependency resolution, advisories, bounded requests and service authentication. [Flask metadata](https://pypi.org/project/Flask/3.1.3/) · [Waitress metadata](https://pypi.org/project/waitress/3.0.2/) |
+| Face models | YuNet detector and SFace one-to-one matcher in ONNX format, evaluation only | OpenCV documents detection, alignment, feature extraction and comparison. Record exact upstream revision, licenses and SHA-256 for both files before loading them. Keep model, preprocessing, threshold and enrollment versions compatible. Liveness is a separate capability. [OpenCV model workflow](https://docs.opencv.org/4.x/d0/dd4/tutorial_dnn_face.html) |
+| RFID, jobs, reports and prediction | C# interfaces, in-process simulator, ASP.NET hosted jobs, SQL Server queries and C# application services | No additional runtime is needed for these boundaries. Determine any export or model library against an actual requirement and review compatibility before adopting it. An approved model or new package is not presumed. |
+
+**Evidence boundary.** Publisher metadata supports this combination on paper. The local read-only inventory is in [PROGRESS_REPORT.md](../../PROGRESS_REPORT.md). Executable compatibility requires a clean restore, build, real SQL Server migration, Python wheel import and model inference, a private API round trip, and capture on the chosen phone. These are the first development checks after authorization. If a candidate fails, record the exact failure, try a compatible patch within the approved line, and obtain approval before changing any major architectural decision.
+
+### Decisions that govern implementation
+
+1. Keep campus modules in one C# deployment. Supply the responsive frontend from the same origin. Use ASP.NET Core Identity, policy and resource-based authorization, protected cookies and antiforgery validation for state-changing browser requests. Separate the device credential from the operator session.
+2. Treat SQL Server as the system of record. EF Core owns schema history. Only C# services can commit official attendance. The Python process receives one capture and one authorized reference per verification, has no SQL login and retains no application database.
+3. Separate sensor acquisition from validation. The simulator and future physical reader submit the same scan contract. Source mode comes from server-side provider registration. A future camera provider supplies the capture contract and is enrolled as a trusted device.
+4. Keep biometrics out of reports, routine logs, notification payloads, offline queues and prediction features. Require institutional authorization for real enrollment and retain an accessible review route. Security assumptions, the challenge flow and data disposal are specified in [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md).
+5. Queue only institution-approved offline event types. A server acknowledgement confirms the result. Predictions are advisory and data-dependent. The team must retain the unavailable state and expose uncertainty.
+6. Significant changes to the database engine, service boundaries, device trust, biometric purpose or supported roles require an owner decision before implementation. The following decisions govern the prototype. Outstanding institutional and deployment matters are recorded in [PROGRESS_REPORT.md](../../PROGRESS_REPORT.md).
+
+### Attendance decisions
+
+| Decision | Prototype rule |
+|---|---|
+| Activation and fixed window | Use the official timetable. Open automatically 30 minutes before the scheduled start and close automatically 30 minutes after it. A 9:00 AM class opens at 8:30 AM and closes at 9:30 AM. Teachers do not open sessions. Administrative configuration cannot modify the offsets. |
+| Status and duplication | The five statuses are Present, Absent, Late, On Leave and Pending Review. Successful dual verification within the window always gives Present, including after class starts. Late has no automatic assignment rule. Enforce one official record per student/session. For another scan of already-marked attendance display exactly `Attendance already marked for this class.` |
+| Cancel and leave | The assigned teacher can cancel their class before or after the scheduled class. Require a reason. Suppress absence creation and remove any already-generated absence from effective reporting through an audited adjustment. Approved leave gives On Leave and prevents Absent. |
+| Failures and review | Log each unsuccessful face-verification attempt. At five failures for the student/session, stop automatic attempts and route the case to the assigned teacher as Pending Review. A rescan, refresh or new challenge cannot reset the limit. The teacher may approve or reject and the decision is audited. |
+| Manual verification and corrections | When face verification is unavailable or unsuccessful, the teacher verifies identity personally and supplies a reason. Record teacher ID, date, timestamp and manual verification provenance in the audit log. This route does not require five failures. Teachers may correct their own class attendance directly with a mandatory reason. Preserve the original record and each change. |
+| Internet interruption | Show an internet connection warning. Preserve prior committed outcomes. Never create unverified attendance locally or promote a queued scan to verified attendance. |
+
+### Biometric authority and demonstration scope
+
+Use five unique simulated RFID cards assigned to five separate demo students. Each active card resolves to a single student and their linked enrollment. Only the Administrator account representing the department clerk can enroll, replace, suspend, deactivate or initiate deletion of a reference. Enrollment may occur at initial registration or later. The clerk may see status and audit metadata but cannot view or download a raw template. Matching is limited to classroom attendance at one dedicated Android phone. Campus entry/exit uses RFID alone.
+
+### Discussion preferences and adopted safeguards
+
+| Initial discussion preference | Rule adopted for the prototype |
+|---|---|
+| Compulsory enrollment | Participation requires explicit volunteer agreement. Compulsory enrollment has no university-wide approval. |
+| No alternative attendance | The assigned teacher can use the approved manual identity-verification procedure. A volunteer may use it when face verification is unavailable or unsuccessful. |
+| Retain photographs and templates | Encrypt stored templates, restrict access and discard raw enrollment photographs when processing is complete unless a specific authorized need exists. Default retention of raw photos is unnecessary. |
+| Delete on graduation, leaving or withdrawal | Provide deactivation and deletion of demonstration data. Record lifecycle events and retain only authorized audit metadata. Institution-wide retention and backup erasure schedules still need approval. |
+| Reject encryption | Template encryption is required. Keys and permitted service access remain separate from the clerk’s administrative interface. |
+| Continue verification until semester end after withdrawal | Suspend verification as soon as agreement is withdrawn, including open transactions. Make demo-data deletion available and audit the action. |
+
+Log enrollment, suspension, deactivation, verification and deletion without logging template bytes or photographs. Five willing volunteers are the intended demonstration cohort. Their explicit agreement is required before capture. Real student biometric data require the appropriate university authorization and consent. The prototype is not authority for university-wide deployment.
+
+### Stage 2 foundation decisions · 11 December 2026
+
+- One ASP.NET Core deployment contains controllers, domain entities and EF Core data access. The initial surface exposes health only. Domain and persistence folders keep the solution small until application services have business behavior to own.
+- EF Core SQL Server, Design, the local EF tool and ASP.NET Core TestHost are pinned at 10.0.16 in the deliverable. The SDK selector allows the latest installed servicing patch in the 10.0.4xx band. The recommended development target is still SDK 10.0.405/runtime 10.0.16.
+- The private verification build used cached EF Core and CLI 10.0.0 and TestHost 10.0.15 because network restore was unavailable. The checked-in migration was generated in that build. Review migration drift and SQL with the pinned 10.0.16 toolchain before applying. The isolated package substitutions are excluded from the shipped project files.
+- SQL Server computes the opening and closing times from the scheduled UTC start. The model validates teacher assignment, cancellation provenance and a single live assignment per card at the database level. Automatic attendance, cutoff-instant policy and concurrency of verification attempts are outside this first migration.
+- Database migration is an explicit operator action. API startup does not create or migrate a database. Windows authentication and trusted SQL encryption are the defaults. Machine-specific connection settings are supplied externally.
+
+### Stages 2 and 3 implementation update · 12 December 2026
+
+The local deployment passed on SDK 10.0.405 and runtime 10.0.16 with the aligned EF, Identity and TestHost packages. The existing interpreter was CPython 3.14.7. Retained it after successful dependency, model and API checks. The original Python 3.13 recommendation remains an untested alternative on this host. See PROGRESS_REPORT.md for exact dependency and verification evidence.
+
+The prototype uses one current human role per account and immutable academic links. Staff can be reassigned only between staff roles. A trusted interactive operator provisions the first administrator and issues a time-limited recovery code after independent identity verification. Logout invalidates every current cookie for that account. Registration binds a device to its responsible administrator and rotates its credential on each check-in. The security design uses [ASP.NET Core Identity configuration](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/identity-configuration?view=aspnetcore-10.0), [antiforgery](https://learn.microsoft.com/en-us/aspnet/core/security/anti-request-forgery?view=aspnetcore-10.0) and [resource authorization](https://learn.microsoft.com/en-us/aspnet/core/security/authorization/resourcebased?view=aspnetcore-10.0). The repository’s tests establish the actual behavior of this implementation.
