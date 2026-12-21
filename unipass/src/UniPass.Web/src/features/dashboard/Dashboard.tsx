@@ -17,6 +17,8 @@ import { path, type Role } from '@/app/navigation'
 import { useAccount } from '@/features/authentication/session'
 import { useSchedule, useMarks, classNameFor } from '@/features/academics/reads'
 import { Panel, Empty, Busy, Failure, Button, DateField, Select } from '@/components/ui'
+import { Horizon } from '@/components/Horizon'
+import StudentHome from './StudentHome'
 import './dashboard.css'
 const Chart = lazy(() => import('./Breakdown'))
 type Metric = [string, LucideIcon, number?]
@@ -119,59 +121,71 @@ export default function Dashboard() {
   const [dest, label] = cfg.link
   return (
     <div className="stack home">
-      <div className="between">
-        <div>
-          <h1>{role} dashboard</h1>
-          <p>{format(new Date(), 'EEEE, MMMM d, yyyy')}</p>
-        </div>
-        {role === 'Administrator' ? (
-          <div className="row">
-            <Select
-              aria-label="Date range"
-              value={range}
-              onChange={(e) => setRange(e.target.value)}
-            >
-              {['Today', 'Last 7 days', 'This month', 'Custom'].map((r) => (
-                <option key={r}>{r}</option>
-              ))}
-            </Select>
+      {role === 'Student' ? (
+        <StudentHome
+          name={person.data?.displayName}
+          today={active}
+          courses={courses.data}
+          marks={marks.data}
+        />
+      ) : (
+        <>
+          <div className="between">
+            <div>
+              <h1>{role} dashboard</h1>
+              <p>{format(new Date(), 'EEEE, MMMM d, yyyy')}</p>
+            </div>
+            {role === 'Administrator' ? (
+              <div className="row">
+                <Select
+                  aria-label="Date range"
+                  value={range}
+                  onChange={(e) => setRange(e.target.value)}
+                >
+                  {['Today', 'Last 7 days', 'This month', 'Custom'].map((r) => (
+                    <option key={r}>{r}</option>
+                  ))}
+                </Select>
+              </div>
+            ) : null}
           </div>
-        ) : null}
-      </div>
-      {role === 'Administrator' && range === 'Custom' && (
-        <div className="row">
-          <DateField
-            label="From"
-            max={end}
-            value={start}
-            onChange={(e) => {
-              if (e.target.validity.valid && e.target.value) from(e.target.value)
-            }}
-          />
-          <DateField
-            label="To"
-            min={start}
-            value={end}
-            onChange={(e) => {
-              if (e.target.validity.valid && e.target.value) to(e.target.value)
-            }}
-          />
-        </div>
+          {role === 'Administrator' && range === 'Custom' && (
+            <div className="row">
+              <DateField
+                label="From"
+                max={end}
+                value={start}
+                onChange={(e) => {
+                  if (e.target.validity.valid && e.target.value) from(e.target.value)
+                }}
+              />
+              <DateField
+                label="To"
+                min={start}
+                value={end}
+                onChange={(e) => {
+                  if (e.target.validity.valid && e.target.value) to(e.target.value)
+                }}
+              />
+            </div>
+          )}
+          <div className="welcome between">
+            <Horizon />
+            <div>
+              <h2>Welcome, {person.data?.displayName ?? a.email.split('@')[0]}</h2>
+              <p>
+                {person.data?.institutionalId ?? a.email} · {role}
+              </p>
+            </div>
+            <Button asChild variant="outline">
+              <Link to={path(role, dest)}>
+                {label}
+                <ArrowUpRight />
+              </Link>
+            </Button>
+          </div>
+        </>
       )}
-      <div className="welcome between">
-        <div>
-          <h2>Welcome, {person.data?.displayName ?? a.email.split('@')[0]}</h2>
-          <p>
-            {person.data?.institutionalId ?? a.email} · {role}
-          </p>
-        </div>
-        <Button asChild variant="outline">
-          <Link to={path(role, dest)}>
-            {label}
-            <ArrowUpRight />
-          </Link>
-        </Button>
-      </div>
       {[person, courses, schedule, marks].map((q, i) =>
         q.error ? <Failure key={i} error={q.error} retry={q.refetch} /> : null,
       )}
@@ -184,28 +198,30 @@ export default function Dashboard() {
       )}
       {academic && (
         <div className="grid2">
-          <Panel
-            title="Today's classes"
-            action={<Link to={path(role, 'timetable')}>View timetable</Link>}
-          >
-            {!schedule.data ? (
-              <p>Schedule unavailable</p>
-            ) : active?.length ? (
-              active.map((r) => (
-                <div className="between" key={r.id}>
-                  <div>
-                    <strong>{classNameFor(r.offeringId, courses.data)}</strong>
-                    <p>
-                      {format(r.startUtc, 'p')} – {format(r.endUtc, 'p')}
-                    </p>
+          {role !== 'Student' && (
+            <Panel
+              title="Today's classes"
+              action={<Link to={path(role, 'timetable')}>View timetable</Link>}
+            >
+              {!schedule.data ? (
+                <p>Schedule unavailable</p>
+              ) : active?.length ? (
+                active.map((r) => (
+                  <div className="between" key={r.id}>
+                    <div>
+                      <strong>{classNameFor(r.offeringId, courses.data)}</strong>
+                      <p>
+                        {format(r.startUtc, 'p')} – {format(r.endUtc, 'p')}
+                      </p>
+                    </div>
+                    <span className="badge">{r.active ? 'Attendance open' : 'Window closed'}</span>
                   </div>
-                  <span className="badge">{r.active ? 'Attendance open' : 'Window closed'}</span>
-                </div>
-              ))
-            ) : (
-              <Empty>No classes scheduled today</Empty>
-            )}
-          </Panel>
+                ))
+              ) : (
+                <Empty>No classes scheduled today</Empty>
+              )}
+            </Panel>
+          )}
           <Panel title={a.studentId ? 'Marks by course' : 'Assigned courses'}>
             {!courses.data ? (
               <p>Courses unavailable</p>
@@ -228,13 +244,15 @@ export default function Dashboard() {
           </Panel>
         </div>
       )}
-      <div className="between">
-        <h2>{role === 'Administrator' ? 'University overview · ' + date : 'More information'}</h2>
-        <Link to={path(role, 'notifications')} className="row">
-          <BellRing size={16} />
-          Notification center
-        </Link>
-      </div>
+      {role !== 'Student' && (
+        <div className="between">
+          <h2>{role === 'Administrator' ? 'University overview · ' + date : 'More information'}</h2>
+          <Link to={path(role, 'notifications')} className="row">
+            <BellRing size={16} />
+            Notification center
+          </Link>
+        </div>
+      )}
       {role === 'Administrator' ? (
         <Period
           from={
