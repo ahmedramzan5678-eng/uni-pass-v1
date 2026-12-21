@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter } from 'react-router-dom'
 import App from './app/App'
 import './styles/ui.css'
+import './styles/obsidian.css'
 import { Button, Busy } from './components/ui'
 class Boundary extends Component<{ children: ReactNode }> {
   state = { failed: false }
