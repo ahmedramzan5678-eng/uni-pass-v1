@@ -1,78 +1,3 @@
-.access {
-  display: grid;
-  min-height: 100dvh;
-  grid-template-columns: 48fr 52fr;
-  background: var(--paper);
-}
-.identity {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  isolation: isolate;
-  min-height: 720px;
-  padding: clamp(32px, 4.7vw, 80px);
-  background: radial-gradient(ellipse at 65% 76%, #1c518c 0%, transparent 62%), #102b50;
-  color: white;
-}
-.identity:before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background-image:
-    linear-gradient(#86bcff0b 1px, transparent 1px),
-    linear-gradient(90deg, #86bcff0b 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: linear-gradient(0deg, black, transparent);
-}
-.identity .brand {
-  font-size: 30px;
-}
-.identity .brand svg {
-  width: 45px;
-  height: 45px;
-}
-.pitch {
-  margin-top: clamp(62px, 12vh, 180px);
-  z-index: 2;
-}
-.brow {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  font-size: clamp(10px, 0.82vw, 14px);
-  font-weight: 650;
-  letter-spacing: 0.145em;
-  text-transform: uppercase;
-  color: #bcd9ff;
-}
-.brow:before {
-  content: '';
-  width: 28px;
-  height: 2px;
-  background: #7dc6ff;
-}
-.slogan {
-  margin-top: 20px;
-  font-size: clamp(42px, 4.95vw, 98px);
-  font-weight: 690;
-  letter-spacing: -0.056em;
-  line-height: 1.08;
-}
-.slogan span {
-  color: #91ceff;
-}
-.campus {
-  position: absolute;
-  width: 106%;
-  height: auto;
-  max-height: 52%;
-  bottom: -1%;
-  left: -3%;
-  opacity: 0.87;
-  z-index: -1;
-}
 .sign-area {
   display: flex;
   align-items: center;
@@ -178,59 +103,257 @@
   width: 100%;
   margin: 4px 0;
 }
+.access {
+  overflow: clip;
+  position: relative;
+  isolation: isolate;
+}
+.access-view {
+  display: grid;
+  align-items: center;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1.15fr) minmax(376px, 0.91fr);
+  width: min(100%, 1410px);
+  margin: auto;
+  min-height: 100svh;
+  gap: 28px 6%;
+  padding: clamp(20px, 3vw, 44px) 6%;
+  position: relative;
+  isolation: isolate;
+}
+.access-view .horizon {
+  inset: 0 min(-2vw, calc(695px - 50vw));
+  transform: scaleX(-1);
+}
+.access-top {
+  grid-column: 1/-1;
+}
+.access-top .brand {
+  font-size: 23px;
+}
+.access-top .btn {
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: var(--glass);
+}
+.identity {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  padding-bottom: 12px;
+}
+.slogan {
+  font-size: clamp(53px, 5.6vw, 88px);
+  font-weight: 620;
+  letter-spacing: -0.07em;
+  line-height: 1.02;
+  width: min(100%, 510px);
+}
+.slogan span {
+  color: transparent;
+  background: linear-gradient(110deg, #345aa8, #693eb8);
+  background-clip: text;
+}
+.dark .slogan span {
+  background-image: var(--spectrum);
+}
+.display-pass {
+  width: min(94%, 470px);
+  margin-left: 4%;
+}
+.display-pass .pass-name {
+  font-size: 7.4cqw;
+  letter-spacing: -0.055em;
+}
+.display-pass .pass-foot {
+  font-family: inherit;
+  letter-spacing: 0;
+  font-size: 3.15cqw;
+  max-width: 62%;
+  line-height: 1.32;
+}
+.sign-area {
+  border-radius: 30px;
+  background: color-mix(in srgb, var(--paper) 74%, transparent);
+  border: 1px solid color-mix(in srgb, var(--line) 68%, transparent);
+  box-shadow:
+    0 16px 60px -18px #21194726,
+    inset 0 1px 1px #ffffff59;
+  backdrop-filter: blur(30px);
+  padding: clamp(28px, 3.1vw, 50px);
+}
+.control .input {
+  border-color: var(--edge);
+  border-radius: 14px;
+  font-size: 16px;
+}
+.explore,
+.campus-guide a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  color: var(--ink);
+  padding: 10px 0;
+}
+.explore {
+  grid-column: 1/-1;
+  place-self: center;
+  font-size: 13px;
+}
+.campus-guide {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8%;
+  align-items: center;
+  margin: auto;
+  max-width: 1300px;
+  padding: 10vh 6% 15vh;
+  outline: none;
+}
+.campus-guide h2 {
+  font-size: clamp(34px, 3.8vw, 58px);
+  letter-spacing: -0.06em;
+}
+.campus-guide p {
+  font-size: 16px;
+  line-height: 1.6;
+  margin: 10px 0 26px;
+}
+.campus-guide details {
+  border-top: 1px solid var(--line);
+}
+.campus-guide summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-weight: 620;
+  font-size: 18px;
+  padding: 18px 0;
+}
+.campus-guide summary:after {
+  content: '+';
+  margin-left: auto;
+}
+.campus-guide [open] summary:after {
+  content: '−';
+}
+.campus-guide summary svg {
+  color: var(--link);
+}
+.campus-guide .campus {
+  width: 100%;
+  filter: grayscale(0.7);
+  opacity: 0.9;
+}
+.campus-guide .campus g[stroke] {
+  stroke: var(--link);
+  stroke-width: 2;
+}
+.campus-guide .campus path[fill^='#'] {
+  fill: var(--tint);
+}
+@supports (animation-timeline: view()) {
+  .campus-guide .campus {
+    animation: assemble linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 50%;
+  }
+  @keyframes assemble {
+    from {
+      transform: perspective(900px) rotateX(45deg) translateY(20%);
+      opacity: 0.2;
+    }
+  }
+}
 @media (max-width: 800px) {
-  .access {
-    display: flex;
-    flex-direction: column;
+  .access-view {
+    grid-template-columns: 100%;
+    max-width: 530px;
+    grid-template-rows: auto auto auto auto;
+    align-content: center;
+    padding: 22px clamp(16px, 5vw, 30px);
+    gap: 17px;
+  }
+  .access-view .horizon {
+    inset: 0 -60vw auto;
+    height: 400px;
   }
   .identity {
-    padding: 24px clamp(22px, 6vw, 54px);
-    min-height: 140px;
+    padding: 0;
+    gap: 0;
   }
-  .identity .brand {
-    font-size: 25px;
+  .access-top .brand {
+    font-size: 19px;
   }
-  .identity .brand svg {
-    width: 36px;
-    height: 36px;
-  }
-  .pitch {
-    margin-top: 15px;
-  }
-  .brow {
-    font-size: 10px;
-    letter-spacing: 0.08em;
-  }
-  .brow:before,
   .slogan {
     display: none;
   }
-  .campus {
-    max-height: none;
-    width: 265px;
-    left: auto;
-    right: -60px;
-    opacity: 0.24;
+  .display-pass {
+    width: min(68%, 245px);
+    margin: 0;
   }
   .sign-area {
-    flex: 1;
-    padding: 40px 24px 60px;
+    padding: 24px 20px;
+    border-radius: 24px;
   }
-  .sign-box {
-    gap: 18px;
+  .sign-box,
+  .sign-box .form {
+    gap: 16px;
+  }
+  .sign-box > p {
+    margin-bottom: 0;
+    font-size: 14px;
+  }
+  .secure {
+    margin-top: 0;
+    padding-top: 16px;
+  }
+  .explore {
+    padding: 4px 0;
+  }
+  .access-view:not(:has(.explore)) .identity {
+    display: none;
+  }
+  .campus-guide {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    max-width: 510px;
+  }
+  .campus-guide .campus {
+    width: 70%;
+    justify-self: center;
   }
 }
-@media (min-width: 801px) {
-  .pitch {
-    margin-top: clamp(42px, 8vh, 125px);
+@media (max-height: 740px) and (max-width: 800px) {
+  .display-pass {
+    width: 148px;
   }
-  .slogan {
-    font-size: clamp(42px, min(5vw, 8.4vh), 98px);
+  .access-view {
+    padding-block: 12px;
+    gap: 12px;
   }
-  .identity {
-    padding-top: min(4.7vw, 8vh);
+}
+@media (forced-colors: active) {
+  .slogan span {
+    color: CanvasText;
   }
-  .campus {
-    max-height: 50%;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .sign-area {
+    background: var(--paper);
+  }
+}
+.access-view .horizon {
+  mask-image: linear-gradient(transparent 1%, #0002 31%, black 54%, #000c 81%, transparent 100%);
+}
+@media (max-width: 800px) {
+  .access-view .horizon {
+    mask-image: linear-gradient(transparent 8%, #000 41%, black 70%, transparent 100%);
   }
 }

@@ -20,10 +20,25 @@ import { Brand, type Theme } from '@/app/Brand'
 import { Input, Button, Note, Panel, Busy, Failure, Tabs, Unavailable } from '@/components/ui'
 import { ApiError, problem, request, resetProof } from '@/services/api/client'
 import { endSession, profile, recover, signIn, status, useAccount, type Account } from './session'
+import { Moon, Sun } from 'lucide-react'
+import { Horizon } from '@/components/Horizon'
+import { Titanium, reflection } from '@/components/Titanium'
 import { Campus } from './Campus'
+import { ArrowDown, ArrowUp, CalendarDays, BookOpen, CalendarCheck } from 'lucide-react'
 import './access.css'
+function reveal(id: string) {
+  const target = document.getElementById(id)
+  if (!target) return
+  target.focus({ preventScroll: true })
+  target.scrollIntoView({
+    block: id === 'campus' ? 'start' : 'center',
+    behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      ? 'instant'
+      : 'smooth',
+  })
+}
 const email = z.string().trim().max(254).email('Enter a valid university email address.')
-const pwd = z.string().min(1, 'Enter your password.').max(128)
+const pwd = z.string().min(1, 'Password.').max(128)
 const login = z.object({ email, password: pwd })
 const rules: [string, (s: string) => boolean][] = [
   ['12 to 128 characters', (s) => s.length >= 12 && s.length <= 128],
@@ -100,7 +115,7 @@ function SignIn({ onLogin }: { onLogin: (a: Account) => void }) {
         mail
         label="Email address"
         type="email"
-        placeholder="you@university.edu"
+        placeholder="University email"
         autoComplete="username"
         {...register('email')}
         error={errors.email?.message}
@@ -108,7 +123,7 @@ function SignIn({ onLogin }: { onLogin: (a: Account) => void }) {
       <Field
         label="Password"
         secret
-        placeholder="Enter your password"
+        placeholder="Password"
         autoComplete="current-password"
         {...register('password')}
         error={errors.password?.message}
@@ -290,9 +305,11 @@ const copy: Record<string, [string, string]> = {
   '/auth-error': ['Sign-in unavailable', 'Please check your connection and try again.'],
 }
 export function AccessPage({
+  theme,
   user,
   onLogin,
 }: {
+  theme: Theme
   user: Account | null
   onLogin: (a: Account) => void
 }) {
@@ -300,68 +317,130 @@ export function AccessPage({
     navigate = useNavigate(),
     [title, description] = copy[p]
   return (
-    <main className="access">
-      <div className="identity">
-        <Brand />
-        <div className="pitch">
-          <div className="brow">University Management Platform</div>
+    <main className="access" id="access">
+      <div className="access-view">
+        <Horizon />
+        <header className="between access-top">
+          <Brand />
+          <Button
+            variant="ghost"
+            aria-label={theme.dark ? 'Use light theme' : 'Use dark theme'}
+            onClick={theme.toggle}
+          >
+            {theme.dark ? <Sun /> : <Moon />}
+          </Button>
+        </header>
+        <div className="identity">
           <div className="slogan">
             Your campus.
             <br />
-            <span>Connected.</span>
+            <span>One pass.</span>
+          </div>
+          <div className="pass-stage display-pass" aria-hidden {...reflection}>
+            <Titanium />
           </div>
         </div>
-        <Campus />
-      </div>
-      <div className="sign-area">
-        <section className="sign-box" key={p}>
-          <h1>{title}</h1>
-          <p>{description}</p>
-          {p === '/login' && (
-            <>
-              {typeof state?.message === 'string' && <Note kind="ok">{state.message}</Note>}
-              <SignIn onLogin={onLogin} />
-            </>
-          )}
-          {p === '/forgot-password' && (
-            <Button asChild>
-              <Link to="/reset-password">
-                I have a recovery code <ArrowRight />
+        <div className="sign-area">
+          <section className="sign-box" key={p}>
+            <h1>{title}</h1>
+            <p>{description}</p>
+            {p === '/login' && (
+              <>
+                {typeof state?.message === 'string' && <Note kind="ok">{state.message}</Note>}
+                <SignIn onLogin={onLogin} />
+              </>
+            )}
+            {p === '/forgot-password' && (
+              <Button asChild>
+                <Link to="/reset-password">
+                  I have a recovery code <ArrowRight />
+                </Link>
+              </Button>
+            )}
+            {p === '/activate' && (
+              <Reset
+                activate
+                changed={() =>
+                  navigate('/login', {
+                    replace: true,
+                    state: { message: 'Account activated. Sign in with your new password.' },
+                  })
+                }
+              />
+            )}
+            {p === '/reset-password' && (
+              <Reset
+                changed={() =>
+                  navigate('/login', {
+                    replace: true,
+                    state: { message: 'Password reset. Sign in with your new password.' },
+                  })
+                }
+              />
+            )}
+            {p !== '/login' && (
+              <Link to={user ? path(user.role) : '/login'}>
+                {user ? 'Back to dashboard' : 'Back to sign in'}
               </Link>
-            </Button>
-          )}
-          {p === '/activate' && (
-            <Reset
-              activate
-              changed={() =>
-                navigate('/login', {
-                  replace: true,
-                  state: { message: 'Account activated. Sign in with your new password.' },
-                })
-              }
-            />
-          )}
-          {p === '/reset-password' && (
-            <Reset
-              changed={() =>
-                navigate('/login', {
-                  replace: true,
-                  state: { message: 'Password reset. Sign in with your new password.' },
-                })
-              }
-            />
-          )}
-          {p !== '/login' && (
-            <Link to={user ? path(user.role) : '/login'}>
-              {user ? 'Back to dashboard' : 'Back to sign in'}
-            </Link>
-          )}
-          <div className="secure">
-            <ShieldCheck size={17} aria-hidden />
-            Secure university access
+            )}
+            <div className="secure">
+              <ShieldCheck size={17} aria-hidden />
+              Secure university access
+            </div>
+          </section>
+        </div>
+        {p === '/login' && (
+          <a
+            href="#campus"
+            className="explore"
+            onClick={(e) => {
+              e.preventDefault()
+              reveal('campus')
+            }}
+          >
+            <ArrowDown size={16} /> Explore campus services
+          </a>
+        )}
+      </div>
+      {p === '/login' && (
+        <section className="campus-guide" tabIndex={-1} id="campus">
+          <Campus />
+          <div>
+            <h2>Campus services</h2>
+            <p>Use your university account to see the services available to you.</p>
+            <details open>
+              <summary>
+                <CalendarDays />
+                Timetable
+              </summary>
+              <p>See today’s classes and check start times for the rest of your week.</p>
+            </details>
+            <details>
+              <summary>
+                <CalendarCheck />
+                Attendance
+              </summary>
+              <p>Review your attendance by course and follow the status of leave applications.</p>
+            </details>
+            <details>
+              <summary>
+                <BookOpen />
+                Library
+              </summary>
+              <p>Find books and check when your loans are due.</p>
+            </details>
+            <a
+              href="#access"
+              onClick={(e) => {
+                e.preventDefault()
+                reveal('email')
+              }}
+            >
+              Back to sign in <ArrowUp size={16} />
+            </a>
           </div>
         </section>
-      </div>
+      )}
     </main>
   )
 }
