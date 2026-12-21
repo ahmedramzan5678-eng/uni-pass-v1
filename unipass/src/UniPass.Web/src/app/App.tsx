@@ -188,7 +188,7 @@ export default function App() {
   const publicRoute = publicPages.includes(location.pathname)
   if (!account || ['/403', '/404'].includes(location.pathname)) {
     return publicRoute ? (
-      <AccessPage user={account} onLogin={transition} />
+      <AccessPage theme={theme} user={account} onLogin={transition} />
     ) : (
       <Navigate to={expiredSession.current ? '/session-expired' : '/login'} replace />
     )

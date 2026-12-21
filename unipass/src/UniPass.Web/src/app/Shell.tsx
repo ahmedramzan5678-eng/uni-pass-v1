@@ -16,6 +16,8 @@ import {
 import * as M from '@radix-ui/react-dropdown-menu'
 import { Button, Empty, Input, Overlay } from '@/components/ui'
 import { groups, pages, path, type Role } from './navigation'
+import { House, CalendarDays, IdCard, LayoutGrid, Mail } from 'lucide-react'
+import { PassDialog } from '@/features/dashboard/Pass'
 import { Brand, type Theme } from './Brand'
 export function Shell({
   role,
@@ -86,20 +88,40 @@ export function Shell({
       })}
     </nav>
   )
+  const student = role === 'Student'
+  const [pass, setPass] = useState(false)
   const initials = email.slice(0, 2).toUpperCase()
   const ThemeIcon = theme.dark ? Sun : Moon
   return (
-    <div className={'shell ' + (compact ? 'compact' : '')}>
+    <div className={'shell ' + (student ? 'student ' : '') + (compact ? 'compact' : '')}>
       <a className="skip" href="#content">
         Skip to content
       </a>
-      <aside className="sidebar">
-        <Brand />
-        {nav}
-        <span className="role">{role}</span>
-      </aside>
+      {!student && (
+        <aside className="sidebar">
+          <Brand />
+          {nav}
+          <span className="role">{role}</span>
+        </aside>
+      )}
       <div className="workspace">
         <header className="top">
+          {student && (
+            <div className="student-brand">
+              <Brand />
+            </div>
+          )}
+          {student && (
+            <nav className="sidebar strip" aria-label="Student navigation">
+              {Object.values(groups(role))
+                .flat()
+                .map(([key, label, Icon]) => (
+                  <NavLink key={key} to={path(role, key)} title={label} aria-label={label}>
+                    {compact ? key === 'notifications' ? <Mail /> : <Icon /> : label}
+                  </NavLink>
+                ))}
+            </nav>
+          )}
           <Button
             className="desktop"
             variant="ghost"
@@ -110,7 +132,7 @@ export function Shell({
           </Button>
           <Overlay
             drawer
-            title="UniPass"
+            title="UET Lahore"
             description={role + ' navigation'}
             open={mobile}
             onOpenChange={setMobile}
@@ -122,7 +144,11 @@ export function Shell({
           >
             <div className="mobile-nav">{nav}</div>
           </Overlay>
-          <span className="mobile wordmark">UniPass</span>
+          {!student && (
+            <div className="mobile wordmark">
+              <Brand />
+            </div>
+          )}
           <Overlay
             title="Find a page"
             description="Search the pages available to your role."
@@ -179,10 +205,9 @@ export function Shell({
                 className="avatar-btn"
                 aria-label={'Profile menu · ' + initials + ' ' + email + ' ' + role}
               >
-                <span className="avatar">{initials}</span>
+                <span className="avatar">{initials}</span>{' '}
                 <span className="user-name">
-                  {email}
-                  <small>{role}</small>
+                  {email} <small>{role}</small>
                 </span>
                 <ChevronDown size={16} />
               </M.Trigger>
@@ -229,6 +254,29 @@ export function Shell({
           </nav>
           {children}
         </main>
+        {student && (
+          <>
+            <nav aria-label="Quick access" className="dock">
+              <NavLink to={path(role)}>
+                <House />
+                Home
+              </NavLink>
+              <NavLink to={path(role, 'timetable')}>
+                <CalendarDays />
+                Schedule
+              </NavLink>
+              <button onClick={() => setPass(true)}>
+                <IdCard />
+                My Pass
+              </button>
+              <button onClick={() => setMobile(true)}>
+                <LayoutGrid />
+                Services
+              </button>
+            </nav>
+            {pass && <PassDialog open={pass} onOpenChange={setPass} />}
+          </>
+        )}
       </div>
     </div>
   )
