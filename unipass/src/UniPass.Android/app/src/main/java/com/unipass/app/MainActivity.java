@@ -27,7 +27,7 @@ public final class MainActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         if(android.os.Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
         root=new FrameLayout(this);
-        root.setBackgroundColor(Color.rgb(16,43,80));
+        root.setBackgroundColor(Color.BLACK);
         if(android.os.Build.VERSION.SDK_INT>=30)root.setOnApplyWindowInsetsListener((v,w)->{
             android.graphics.Insets s=w.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());
             v.setPadding(s.left,s.top,s.right,s.bottom);
@@ -49,10 +49,10 @@ public final class MainActivity extends Activity {
         LinearLayout box=new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(24),dp(42),dp(24),dp(20));
-        ScrollView scroll=new ScrollView(this);scroll.addView(box);root.addView(scroll);
+        ScrollView scroll=new ScrollView(this);scroll.setBackgroundResource(R.drawable.surface);scroll.addView(box);root.addView(scroll);
         ImageView icon=new ImageView(this);icon.setImageResource(R.drawable.badge);
         box.addView(icon,new LinearLayout.LayoutParams(dp(86),dp(86)));
-        box.addView(label("UniPass",34));
+        box.addView(label("UET Lahore",34));
         box.addView(label("Connect to your campus",22));
         box.addView(label("Enter the private IPv4 address shown by the UniPass mobile launcher. Use a trusted Wi-Fi network.",16));
         EditText address=new EditText(this);
@@ -75,7 +75,13 @@ public final class MainActivity extends Activity {
                 });
             }else open(host);
         });
-        box.addView(next);
+        next.setBackgroundTintList(null);
+        next.setBackgroundResource(R.drawable.connect_button);
+        next.setTextColor(Color.rgb(15,15,24));
+        next.setAllCaps(false);
+        LinearLayout.LayoutParams connectSize=new LinearLayout.LayoutParams(-1,dp(54));
+        connectSize.setMargins(0,dp(14),0,dp(20));
+        box.addView(next,connectSize);
         box.addView(label("Development build   ·   HTTPS 5443",14));
         box.addView(label("This build trusts only the certificate issued by your development computer. In the Android emulator use 10.0.2.2.",15));
     }
@@ -130,6 +136,7 @@ public final class MainActivity extends Activity {
         LinearLayout wrap=new LinearLayout(this);
         wrap.setOrientation(LinearLayout.VERTICAL);
         TextView connection=label("  UniPass    ·    "+host+"    ·    Change server  ",14);
+        connection.setBackgroundResource(R.drawable.connection);
         connection.setGravity(Gravity.CENTER);connection.setMinHeight(dp(48));
         connection.setFocusable(true);connection.setClickable(true);
         connection.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("Change server?")
