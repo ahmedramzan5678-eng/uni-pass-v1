@@ -1,0 +1,61 @@
+.horizon {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 42% 44% at 67% 61%, #9bbcff73, transparent 85%),
+    radial-gradient(ellipse 32% 53% at 92% 45%, #caacff8c, transparent 97%),
+    radial-gradient(ellipse 55% 20% at 40% 70%, #b4aeff47, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 19%, black 79%, transparent);
+}
+.dark .horizon {
+  background:
+    radial-gradient(ellipse 37% 39% at 65% 63%, #3137a7a6, transparent 90%),
+    radial-gradient(ellipse 31% 52% at 89% 44%, #794ae087, transparent 97%),
+    radial-gradient(ellipse 48% 19% at 45% 69%, #4731aa5c, transparent);
+}
+.horizon svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #8371ec;
+  opacity: 0.65;
+  mix-blend-mode: multiply;
+}
+.dark .horizon svg {
+  color: #dedbff;
+  mix-blend-mode: screen;
+  opacity: 1;
+}
+.horizon g:first-of-type {
+  animation: stream 4.6s ease-out both;
+  transform-origin: 70% 50%;
+}
+.horizon g:nth-of-type(2) {
+  animation: stream 4.2s ease-out reverse both;
+  transform-origin: 45% 50%;
+}
+@keyframes stream {
+  from {
+    transform: scale(1.13, 1.3) translateY(6%);
+  }
+  to {
+    transform: none;
+  }
+}
+@media (max-width: 800px) {
+  .horizon svg {
+    width: 174%;
+    left: -71%;
+  }
+}
+@media (forced-colors: active) {
+  .horizon,
+  .foil {
+    display: none;
+  }
+}

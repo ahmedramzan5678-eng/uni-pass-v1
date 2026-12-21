@@ -1,0 +1,213 @@
+.pass-stage {
+  display: block;
+  position: relative;
+  width: 100%;
+  container-type: inline-size;
+  perspective: 1150px;
+  touch-action: pan-y;
+  padding: 5% 3% 7%;
+  border-radius: 20px;
+  text-align: left;
+  isolation: isolate;
+}
+.float-frame,
+.metal,
+.pass-turn,
+.pass-side {
+  display: grid;
+  transform-style: preserve-3d;
+  border-radius: 5cqw;
+}
+.float-frame {
+  animation: cast 0.9s cubic-bezier(0.17, 0.74, 0.21, 1) both;
+}
+@keyframes cast {
+  from {
+    transform: translate3d(0, 10%, -110px) rotateY(-35deg) rotateX(18deg) rotateZ(6deg);
+  }
+  to {
+    transform: none;
+  }
+}
+.metal {
+  transform: rotateX(calc(var(--rx, 6deg) + var(--travel, 0) * 32deg))
+    rotateY(calc(var(--ry, -12deg) + var(--travel, 0) * 28deg))
+    rotateZ(calc(-6deg + var(--travel, 0) * 12deg));
+  transition: transform 0.35s cubic-bezier(0.19, 0.74, 0.3, 1);
+}
+.enlarged .metal {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+}
+.pass-turn {
+  transition: transform 0.62s cubic-bezier(0.22, 0.71, 0.25, 1);
+}
+.pass-turn.turned {
+  transform: rotateY(180deg);
+}
+.pass-side {
+  position: relative;
+  grid-area: 1/1;
+  backface-visibility: hidden;
+  transform: translateZ(1px);
+  overflow: hidden;
+  min-height: 57cqw;
+  line-height: 1.1;
+  padding: 5.6cqw 6.1cqw 6.5cqw;
+  grid-template-rows: auto 1fr auto;
+  color: #171823;
+  background: linear-gradient(
+    130deg,
+    #fdfdff,
+    #777888 8%,
+    white 21%,
+    #a7aabc 35%,
+    #fff 59%,
+    #798398 71%,
+    #bddaff 84%,
+    #c69fff 94%,
+    white
+  );
+  box-shadow:
+    0 0.38cqw 0.15cqw #8d8e9b,
+    0 0.67cqw 0.2cqw #dadce8,
+    0 1cqw 0.2cqw #78788b,
+    0 1.6cqw 1.7cqw #10132424,
+    0 6cqw 8cqw -2.4cqw #31315454;
+}
+.pass-side:before,
+.pass-side:after {
+  content: '';
+  position: absolute;
+  inset: 0.48cqw;
+  border-radius: 4.58cqw;
+  pointer-events: none;
+}
+.pass-side:before {
+  background:
+    repeating-linear-gradient(0deg, #fff3 0px, transparent 1px, #0000000a 2px),
+    linear-gradient(123deg, #d9dce5, #fcfdff 23%, #e3e5ed 43%, #b5b9c9 75%, #eef0fa 97%);
+  box-shadow:
+    inset 0 0 0 0.18cqw #fffc,
+    inset 0 0 2cqw #0001;
+}
+.dark .pass-side {
+  color: #fff;
+  box-shadow:
+    0 0.35cqw 0.15cqw #383847,
+    0 0.7cqw 0.12cqw #9499ac,
+    0 0.95cqw 0.2cqw #35354b,
+    0 1.3cqw 2cqw #0009,
+    0 6cqw 7cqw -1cqw #03011499;
+}
+.dark .pass-side:before {
+  background:
+    repeating-linear-gradient(0deg, #ffffff0d 0px, transparent 1px, #0001 2px),
+    linear-gradient(122deg, #1c1d27, #454655 22%, #191a24 46%, #0d0e17 73%, #303043 100%);
+  box-shadow:
+    inset 0 0 0 0.22cqw #fff4,
+    inset 0 0 2cqw #000a;
+}
+.pass-side:after {
+  background:
+    radial-gradient(
+      ellipse 51% 135% at var(--shine, 15%) var(--light-y, 2%),
+      #ffffff38,
+      transparent 95%
+    ),
+    linear-gradient(114deg, transparent 30%, #ffffff19 47%, #cae7ff33 49%, transparent 62%)
+      var(--shine, 75%) 0/250% 100%;
+}
+.foil {
+  position: absolute;
+  width: 71%;
+  height: auto;
+  right: -15.5%;
+  top: 4%;
+  mix-blend-mode: multiply;
+  transform: rotate(calc(var(--travel, 0) * 30deg));
+  mask-image: linear-gradient(110deg, transparent 17%, black 46%);
+}
+.dark .foil {
+  mix-blend-mode: screen;
+}
+.pass-side > span {
+  position: relative;
+  z-index: 1;
+}
+.pass-side.reverse {
+  transform: rotateY(180deg) translateZ(1px);
+}
+.pass-seal,
+.pass-cap {
+  display: flex;
+  align-items: center;
+}
+.pass-seal {
+  gap: 2.5cqw;
+  font-size: 5.4cqw;
+  letter-spacing: -0.055em;
+}
+.pass-seal img {
+  width: 13.5cqw;
+  filter: drop-shadow(0 1px 1px #0004);
+}
+.pass-seal strong {
+  font-weight: 680;
+}
+.pass-cap {
+  justify-content: space-between;
+  font-size: 2.54cqw;
+  letter-spacing: 0.15em;
+  font-weight: 580;
+  text-transform: uppercase;
+  margin-top: 1.15cqw;
+}
+.pass-side svg:not(.foil) {
+  width: 5cqw;
+  height: 5cqw;
+  margin-left: auto;
+  align-self: start;
+}
+.pass-name {
+  font-size: 5.55cqw;
+  font-weight: 620;
+  letter-spacing: -0.044em;
+  overflow-wrap: anywhere;
+  align-self: end;
+  max-width: 58%;
+  padding-top: 3cqw;
+}
+.reverse .pass-name {
+  max-width: 100%;
+  font-size: 4.6cqw;
+  align-self: center;
+}
+.pass-foot {
+  font-size: 3.64cqw;
+  margin-top: 1.5cqw;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, monospace;
+}
+.flip {
+  display: flex;
+  margin: 14px auto 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pass-stage .metal {
+    transform: none;
+  }
+}
+.pass-side:not(.reverse) .pass-foot {
+  max-width: 61%;
+}
+.pass-stage:not(.display-pass) .pass-name {
+  font-size: clamp(15px, 5.55cqw, 28px);
+}
+.pass-stage:not(.display-pass) .pass-foot {
+  font-size: max(11px, 3.64cqw);
+}
+.pass-stage .reverse .pass-name {
+  font-size: max(14px, 4.6cqw);
+}
