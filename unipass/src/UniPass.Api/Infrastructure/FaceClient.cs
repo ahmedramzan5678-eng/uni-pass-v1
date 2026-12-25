@@ -110,14 +110,26 @@ public static class CaptureInput
         if (request.ContentLength is > Limit) throw new ApiException(413);
         using var stream = new MemoryStream();
         var buffer = new byte[16384];
-        int read;
-        while ((read = await request.Body.ReadAsync(buffer, ct)) != 0)
+        try
         {
-            if (stream.Length + read > Limit) throw new ApiException(413);
-            stream.Write(buffer, 0, read);
+            int read;
+            while ((read = await request.Body.ReadAsync(buffer, ct)) != 0)
+            {
+                if (stream.Length + read > Limit) throw new ApiException(413);
+                stream.Write(buffer, 0, read);
+            }
+            var image = stream.ToArray();
+            try
+            {
+                if (Format(image) != request.ContentType) throw new ApiException(415);
+                return image;
+            }
+            catch { Array.Clear(image); throw; }
         }
-        var image = stream.ToArray();
-        if (Format(image) != request.ContentType) throw new ApiException(415);
-        return image;
+        finally
+        {
+            Array.Clear(buffer);
+            Array.Clear(stream.GetBuffer());
+        }
     }
 }
