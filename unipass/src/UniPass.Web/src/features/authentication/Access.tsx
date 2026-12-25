@@ -1,3 +1,4 @@
+import { offlineDemo } from '@/demo/mode'
 import { useState, type ComponentProps } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -17,7 +18,7 @@ import {
 } from 'lucide-react'
 import { path } from '@/app/navigation'
 import { Brand, type Theme } from '@/app/Brand'
-import { Input, Button, Note, Panel, Busy, Failure, Tabs, Unavailable } from '@/components/ui'
+import { Input, Button, Note, Panel, Busy, Failure, Tabs } from '@/components/ui'
 import { ApiError, problem, request, resetProof } from '@/services/api/client'
 import { endSession, profile, recover, signIn, status, useAccount, type Account } from './session'
 import { Moon, Sun } from 'lucide-react'
@@ -444,6 +445,23 @@ export function AccessPage({
     </main>
   )
 }
+const eventNames = {
+  AccountCreated: 'Account created',
+  LoginSucceeded: 'Signed in',
+  LoginFailed: 'Unsuccessful sign-in',
+  Logout: 'Signed out',
+  PasswordChanged: 'Password changed',
+  PasswordRecovered: 'Password reset',
+  RecoveryIssued: 'Recovery code issued',
+}
+const historySchema = z
+  .array(
+    z.object({
+      event: z.enum(Object.keys(eventNames) as (keyof typeof eventNames)[]),
+      atUtc: z.iso.datetime(),
+    }),
+  )
+  .max(20)
 export function AccountPage({
   section,
   theme,
@@ -462,6 +480,11 @@ export function AccountPage({
   const details = useQuery({
     queryKey: ['status', a.id],
     queryFn: ({ signal }) => status(signal),
+    enabled: section === 'activity',
+  })
+  const history = useQuery({
+    queryKey: ['my-activity', a.id],
+    queryFn: ({ signal }) => request('/auth/activity', historySchema, { signal }),
     enabled: section === 'activity',
   })
   if (section === 'activity')
@@ -484,9 +507,35 @@ export function AccountPage({
               </p>
             </>
           )}
-          <Unavailable title="Detailed history unavailable">
-            Device and activity logs are not provided for this account.
-          </Unavailable>
+        </Panel>
+        <Panel title="Recent account events">
+          <small>
+            {offlineDemo
+              ? 'Sample events for this role'
+              : 'Your latest 20 account events, newest first'}
+          </small>
+          {history.isPending ? (
+            <Busy />
+          ) : history.error ? (
+            <Failure error={history.error} retry={history.refetch} />
+          ) : history.data.length === 0 ? (
+            <p>No recent events.</p>
+          ) : (
+            <ul className="campus-rows">
+              {history.data.map((item, i) => (
+                <li key={item.atUtc + i}>
+                  <strong>{eventNames[item.event]}</strong>
+                  <p>
+                    <time dateTime={item.atUtc}>{new Date(item.atUtc).toLocaleString()}</time>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p>
+            If you see activity you do not recognize, change your password and contact university
+            support.
+          </p>
         </Panel>
         <Link to={path(a.role, 'account')}>Back to settings</Link>
       </div>
@@ -520,8 +569,14 @@ export function AccountPage({
             ),
             'Account security': (
               <div className="stack">
-                <p>Changing your password signs you out of all sessions.</p>
-                <Reset change changed={changed} />
+                {offlineDemo ? (
+                  <p>Passwords are disabled in the offline demo.</p>
+                ) : (
+                  <>
+                    <p>Changing your password signs you out of all sessions.</p>
+                    <Reset change changed={changed} />
+                  </>
+                )}
               </div>
             ),
             Preferences: (
