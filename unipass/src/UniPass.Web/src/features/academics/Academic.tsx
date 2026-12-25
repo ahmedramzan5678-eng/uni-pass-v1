@@ -1,5 +1,6 @@
+import { offlineDemo } from '@/demo/mode'
 import Portal from '@/features/portal/Portal'
-import { useState } from 'react'
+import { lazy, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient, useIsFetching } from '@tanstack/react-query'
 import {
@@ -464,6 +465,7 @@ const attendance = {
   'Face privacy':
     'References and captures stay out of the portal. Enrollment requires the authorized demo clerk.',
 }
+const StationPanel = lazy(() => import('@/demo/StationPanel'))
 export default function Academic({ section }: { section: string }) {
   const a = useAccount(),
     calendar = section === 'timetable'
@@ -481,8 +483,9 @@ export default function Academic({ section }: { section: string }) {
   return (
     <div className="stack">
       <h1>{calendar ? 'Timetable' : 'Attendance'} management</h1>
+      {offlineDemo && !calendar && a.role === 'Administrator' && <StationPanel />}
       <Portal section={section} />
-      {calendar ? <Offerings /> : <Devices />}
+      {calendar ? <Offerings /> : !offlineDemo && <Devices />}
       <Guide
         title={calendar ? 'Scheduling services' : 'Attendance services'}
         description="Check the data and permissions needed for each workflow."
