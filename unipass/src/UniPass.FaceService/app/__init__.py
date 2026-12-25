@@ -6,7 +6,8 @@ os.environ["OPENCV_IO_MAX_IMAGE_PIXELS"] = str(12_000_000)
 os.environ["OPENCV_IO_MAX_IMAGE_WIDTH"] = "6000"
 os.environ["OPENCV_IO_MAX_IMAGE_HEIGHT"] = "6000"
 
-from flask import Flask, request
+from io import BytesIO
+from flask import Flask, Request, request
 from werkzeug.exceptions import HTTPException
 
 from app.auth import require_service_auth
@@ -15,8 +16,16 @@ from app.config import MAX_IMAGE_BYTES
 from app.routes import face_api, validate_correlation_id
 
 
+class MemoryRequest(Request):
+    """Keep bounded multipart captures out of Werkzeug's temporary-file spool."""
+
+    def _get_file_stream(self, total_content_length, content_type, filename=None, content_length=None):
+        return BytesIO()
+
+
 def create_app():
     app = Flask(__name__)
+    app.request_class = MemoryRequest
     app.config.update(MAX_CONTENT_LENGTH=MAX_IMAGE_BYTES, MAX_FORM_PARTS=4,
                       MAX_FORM_MEMORY_SIZE=128 * 1024, MODEL_LOCK=Lock())
     detector, recognizer = load_models()
