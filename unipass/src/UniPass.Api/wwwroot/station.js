@@ -42,7 +42,21 @@ function reset() {
     : 'Use the dedicated camera with a permitted fixture. Enter the transaction ID from the reader.';
   tell(reader ? 'No physical reader is connected to this simulator.' : 'Waiting for a scan.');
 }
+function offline() {
+  // A transmitted scan can still commit. Retain the in-flight lock and wait for
+  // a receipt or the existing deadline. Never resubmit on reconnect.
+  if (pending) {
+    tell('Offline. Waiting for confirmation. Check the official record before retrying.', 'error');
+    return;
+  }
+  generation++;
+  stop();
+  tell('Offline. Preview stopped. No new request was sent.', 'error');
+}
+window.addEventListener('offline', offline);
 byId('start').onclick = async () => {
+  if (pending) return;
+  if (!navigator.onLine) return offline();
   if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia)
     return tell('Camera unavailable. Use a trusted HTTPS origin and check camera support.', 'error');
   const current = ++generation;
@@ -59,7 +73,7 @@ byId('start').onclick = async () => {
     }, {once:true});
     video.srcObject = media;
     await video.play();
-    if (current !== generation) return;
+    if (current !== generation || stream !== media) return;
     byId('placeholder').hidden = byId('start').hidden = true;
     byId('submit').disabled = false;
     tell('Camera ready. Centre one face in the frame.');
@@ -101,6 +115,9 @@ form.onsubmit = async event => {
   try {
     const body = reader ? JSON.stringify({ sessionId: Number(byId('session').value), code: byId('card').value.trim() }) : await photo();
     if (current !== generation) return;
+    if (controller.signal.aborted || !navigator.onLine || document.hidden) {
+      return tell('Capture interrupted. No new request was sent. Check the connection and try again.', 'error');
+    }
     stop();
     byId('submit').disabled = byId('start').disabled = true;
     const headers = { 'X-Device-Credential': credential, 'Content-Type': reader ? 'application/json' : 'image/jpeg' };
@@ -137,6 +154,10 @@ byId('reset').onclick = reset;
 window.addEventListener('hashchange', reset);
 window.addEventListener('pagehide', reset);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && !pending) { generation++; stop(); }
+  if (document.hidden && !pending) {
+    generation++;
+    stop();
+    if (!reader) tell('Preview stopped. Enable the camera to resume.');
+  }
 });
 reset();
