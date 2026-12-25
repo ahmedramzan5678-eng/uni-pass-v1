@@ -1,3 +1,4 @@
+import { offlineDemo } from '@/demo/mode'
 import { z } from 'zod'
 const root = import.meta.env.VITE_API_BASE_URL || '/api'
 if (root !== '/api') throw new Error('Use the same-origin /api prefix')
@@ -55,9 +56,23 @@ export async function request<T>(
 ): Promise<T> {
   if (!/^\/[a-zA-Z0-9_./-]+(\?[^#]*)?$/.test(path) || path.includes('..') || path.includes('//'))
     throw new ApiError(400)
+  opts.signal?.throwIfAborted()
+  const started = generation
+  if (offlineDemo) {
+    const { demoResponse } = await import('@/demo/campus')
+    opts.signal?.throwIfAborted()
+    if (started !== generation) throw new ApiError(409)
+    const data = demoResponse(path, opts.method ?? 'GET', opts.body)
+    if (path === '/auth/me' && !data) throw new ApiError(401)
+    const sample = schema.safeParse(data)
+    if (!sample.success) throw new ApiError(502)
+    return sample.data
+  }
   const headers = new Headers({ Accept: 'application/json' })
   const method = opts.method ?? 'GET'
   if (method !== 'GET') headers.set('X-CSRF-TOKEN', await token())
+  if (started !== generation) throw new ApiError(409)
+  opts.signal?.throwIfAborted()
   if (opts.body !== undefined) headers.set('Content-Type', 'application/json')
   const clock = AbortSignal.timeout(15000)
   const signal = opts.signal ? AbortSignal.any([clock, opts.signal]) : clock
@@ -72,8 +87,10 @@ export async function request<T>(
       redirect: 'error',
       mode: 'same-origin',
     })
+    if (started !== generation) throw new ApiError(409)
     if (!response.ok) {
-      if (response.status === 400 && method !== 'GET') resetProof()
+      // A rejected form may need a new proof, but other reads still belong to this session.
+      if (response.status === 400 && method !== 'GET') proof = undefined
       if (response.status === 401 && !opts.public) {
         resetProof()
         window.dispatchEvent(new Event('unipass-expired'))
@@ -85,6 +102,7 @@ export async function request<T>(
       )
     }
     const raw = await response.text()
+    if (started !== generation) throw new ApiError(409)
     const parsed = schema.safeParse(raw ? JSON.parse(raw) : undefined)
     if (!parsed.success) throw new ApiError(502)
     return parsed.data

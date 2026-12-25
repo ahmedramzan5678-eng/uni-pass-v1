@@ -35,3 +35,49 @@ it('keeps field names, discards untrusted validation text and does not replay a 
   ).rejects.toMatchObject({ status: 400, fields: ['Email'] })
   expect(f).toHaveBeenCalledTimes(2)
 })
+it.each([200, 401])(
+  'discards a previous session response (%i) without expiring the next login',
+  async (status) => {
+    const expired = vi.fn()
+    window.addEventListener('unipass-expired', expired)
+    try {
+      let finish!: (r: Response) => void
+      vi.stubGlobal(
+        'fetch',
+        () =>
+          new Promise<Response>((res) => {
+            finish = res
+          }),
+      )
+      const pending = request('/auth/me', z.unknown())
+      resetProof()
+      finish(Response.json({ private: true }, { status }))
+      await expect(pending).rejects.toMatchObject({ status: 409 })
+      expect(expired).not.toHaveBeenCalled()
+    } finally {
+      window.removeEventListener('unipass-expired', expired)
+    }
+  },
+)
+it('does not discard a parallel read after a validation error', async () => {
+  let finish!: (r: Response) => void
+  vi.stubGlobal(
+    'fetch',
+    vi
+      .fn()
+      .mockImplementationOnce(
+        () =>
+          new Promise<Response>((res) => {
+            finish = res
+          }),
+      )
+      .mockResolvedValueOnce(Response.json({ requestToken: 'test' }))
+      .mockResolvedValueOnce(new Response(null, { status: 400 })),
+  )
+  const pending = request('/auth/me', z.boolean())
+  await expect(request('/portal/apply', z.unknown(), { method: 'POST' })).rejects.toMatchObject({
+    status: 400,
+  })
+  finish(Response.json(true))
+  await expect(pending).resolves.toBe(true)
+})
