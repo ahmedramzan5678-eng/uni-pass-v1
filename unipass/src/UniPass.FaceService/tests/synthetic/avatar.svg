@@ -1,0 +1,26 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="400" height="400">
+<defs>
+<radialGradient id="skin" cx=".46" cy=".4" r=".6"><stop stop-color="#ffe4cd"/><stop offset=".67" stop-color="#e3ad8b"/><stop offset="1" stop-color="#ae694f"/></radialGradient>
+<filter id="blur" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="5"/></filter>
+<g id="eye">
+<ellipse cx="156" cy="169" rx="36" ry="18" fill="#975141" filter="url(#blur)"/>
+<path d="M119 155Q145 130 182 150L181 158Q146 143 119 155" fill="#38261e"/>
+<path d="M133 172Q153 154 177 174Q155 184 133 172" fill="#fff6eb" stroke="#a46a55"/>
+<circle cx="155" cy="171" r="9" fill="#49372d"/><circle cx="155" cy="171" r="6"/><circle cx="159" cy="167" r="2" fill="white"/>
+<path d="M130 172 Q152 151 177 174 Q154 157 130 172" fill="#412c20"/>
+</g>
+</defs>
+<rect width="400" height="400" fill="#d3dde5"/>
+<path d="M30 400Q35 332 200 316Q365 332 370 400" fill="#334458"/>
+<path d="M147 239L145 326Q200 380 255 326L253 239" fill="#b77559"/>
+<ellipse cx="98" cy="193" rx="18" ry="34" fill="#cd9979"/><ellipse cx="302" cy="193" rx="18" ry="34" fill="#cd9979"/>
+<path d="M200 37Q85 37 99 187C104 247 118 257 162 294Q200 322 238 294C282 257 296 247 301 187Q315 37 200 37" fill="url(#skin)"/>
+<path d="M99 193 Q45 25 183 18Q340 3 301 193L282 108Q265 105 259 77Q200 111 136 85L114 120Z" fill="#30231d"/>
+<use xlink:href="#eye"/><use xlink:href="#eye" transform="translate(400) scale(-1 1)"/>
+<path d="M186 165L181 213Q200 235 219 213L214 165" fill="#995338" filter="url(#blur)"/>
+<ellipse cx="200" cy="197" rx="13" ry="23" fill="#ffe3c8" filter="url(#blur)"/>
+<ellipse cx="188" cy="218" rx="5" ry="2" fill="#753f34"/><ellipse cx="212" cy="218" rx="5" ry="2" fill="#753f34"/>
+<path d="M164 244Q190 237 200 241Q210 237 236 244Q200 273 164 244" fill="#ab564d"/>
+<path d="M164 244Q200 250 236 244" fill="none" stroke="#622e27" stroke-width="2"/>
+<ellipse cx="200" cy="265" rx="21" ry="3" fill="#864436" filter="url(#blur)"/>
+</svg>
