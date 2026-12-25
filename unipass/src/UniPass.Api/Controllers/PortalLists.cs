@@ -28,7 +28,7 @@ public sealed partial class PortalController
         public string? Category {get;init;}
         public string? Term {get;init;}
     }
-    public sealed record Records(List<Entry> Rows,int Total,int Page);
+    public sealed record Records(List<Entry> Rows,int Total,int Page,bool Snapshot=false);
     public sealed class Filter
     {
         [RegularExpression("[a-zA-Z0-9-]{1,64}")] public string? Ref {get;set;}
@@ -39,6 +39,7 @@ public sealed partial class PortalController
         [StringLength(32)] public string? Course {get;set;}
         public DateOnly? From {get;set;}
         public DateOnly? To {get;set;}
+        public bool Snapshot {get;set;}
         [Range(1,1000000)] public int Page {get;set;}=1;
         [RegularExpression("new|old|title")] public string? Sort {get;set;}
     }
@@ -47,19 +48,51 @@ public sealed partial class PortalController
     public async Task<Records> List(string area,[FromQuery] Filter f)
     {
         var u=await Self();
-        var admin=User.IsInRole(Admin);
-        var teacher=User.IsInRole(TeacherRole);
-        var student=User.IsInRole(StudentRole);
-        var library=User.IsInRole(CampusRoles.Librarian);
-        var security=User.IsInRole(CampusRoles.SecurityStaff);
-        var now=Now;
+        var stable = BuildList(db, User, u, Now, area, f);
+        int total;
+        List<Entry> rows;
+        if (f.Snapshot)
+        {
+            // One bounded read. Release locks before JSON serialization and file generation.
+            await using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, Ct);
+            rows = await stable.Take(ExportLimit + 1).ToListAsync(Ct);
+            Require(rows.Count <= ExportLimit, 413);
+            total = rows.Count;
+            await tx.CommitAsync(Ct);
+        }
+        else
+        {
+            total = await stable.CountAsync(Ct);
+            rows = await stable.Skip((f.Page - 1) * 20).Take(20).ToListAsync(Ct);
+        }
+        foreach(var x in rows){
+            x.When=AsUtc(x.When); x.Until=AsUtc(x.Until); x.Completed=AsUtc(x.Completed);
+        }
+        return new(rows,total,f.Page,f.Snapshot);
+    }
+
+    internal static IOrderedQueryable<Entry> BuildList(UniPassDbContext db,
+        System.Security.Claims.ClaimsPrincipal principal, Account u, DateTime now, string area, Filter f)
+    {
+        var admin=principal.IsInRole(Admin);
+        var teacher=principal.IsInRole(TeacherRole);
+        var student=principal.IsInRole(StudentRole);
+        var library=principal.IsInRole(CampusRoles.Librarian);
+        var security=principal.IsInRole(CampusRoles.SecurityStaff);
+        if (f.Snapshot)
+        {
+            Require(f.Page == 1, 400);
+            Require(CanExport(area, admin, library), 403);
+        }
         IQueryable<Entry> query=area switch{
             "users" when admin=>from x in db.Users join ur in db.UserRoles on x.Id equals ur.UserId
                 join r in db.Roles on ur.RoleId equals r.Id select new Entry{Id=x.Id.ToString(),Title=x.Email!,
                 Detail=r.Name!+(x.StudentId!=null?" · Student "+x.StudentId.ToString():x.TeacherId!=null?" · Teacher "+x.TeacherId.ToString():""),
                 Status=x.Active?"Active":"Inactive",When=x.CreatedUtc},
             "invitations" when admin=>db.Invitations.Select(x=>new Entry{Id=x.Id.ToString(),Title=x.Email,
-                Detail=x.Role+" "+(x.InstitutionalId??""),Status=x.Status=="Pending" && x.ExpiresUtc<=now?"Expired":x.Status,When=x.ExpiresUtc}),
+                Detail=x.Role+" "+(x.InstitutionalId??"")+
+                    (x.DeliveryState==null?"":" · Delivery: "+x.DeliveryState)+
+                    (x.DeliveryAttempts>0?" · Attempts: "+x.DeliveryAttempts.ToString():""),Status=x.Status=="Pending" && x.ExpiresUtc<=now?"Expired":x.Status,When=x.ExpiresUtc}),
             "students" when admin || teacher =>db.Students.Where(x=>admin ||
                 db.StudentEnrollments.Any(e=>e.StudentId==x.Id && db.TeachingAssignments.Any(a=>a.TeacherId==u.TeacherId && a.CourseOfferingId==e.CourseOfferingId)))
                 .Select(x=>new Entry{Id=x.Id.ToString(),Title=x.DisplayName,Detail=x.InstitutionalId+(x.ProgramId==null?"":" · Program "+x.ProgramId.ToString())+
@@ -168,13 +201,16 @@ public sealed partial class PortalController
             if(f.From is {} from){var start=from.ToDateTime(TimeOnly.MinValue);query=query.Where(x=>x.When>=start);}
             if(f.To is {} to){var end=to.ToDateTime(TimeOnly.MaxValue);query=query.Where(x=>x.When<=end);}
         }
-        var total=await query.CountAsync(Ct);
         var ordered=!dated || f.Sort=="title"?query.OrderBy(x=>x.Title):f.Sort=="old"?query.OrderBy(x=>x.When):query.OrderByDescending(x=>x.When);
-        var rows=await ordered.ThenBy(x=>x.Id).Skip((f.Page-1)*20).Take(20).ToListAsync(Ct);
-        foreach(var x in rows){
-            x.When=AsUtc(x.When); x.Until=AsUtc(x.Until); x.Completed=AsUtc(x.Completed);
-        }
-        return new(rows,total,f.Page);
+        return ordered.ThenBy(x => x.Id);
     }
+
+    private const int ExportLimit = 2000;
+    private static bool CanExport(string area, bool admin, bool library) =>
+        (library && area is "books" or "copies") ||
+        (admin && area is "marks" or "effective" or "sessions" or "students" or "teachers"
+            or "offerings" or "enrollments" or "assignments" or "leave" or "loans" or "books"
+            or "visits" or "cases" or "users" or "audit");
+
     private static DateTime? AsUtc(DateTime? value)=>value==null?null:DateTime.SpecifyKind(value.Value,DateTimeKind.Utc);
 }

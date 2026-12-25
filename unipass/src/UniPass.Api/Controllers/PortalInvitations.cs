@@ -47,7 +47,7 @@ public sealed partial class PortalController
         Commit(body.Operation=="Revoke"?AuditAction.InvitationRevoked:AuditAction.InvitationResent,"Invitation",async ()=>{
             var i=await db.Invitations.SingleOrDefaultAsync(x=>x.Id==body.Id,Ct)??throw new ApiException(404);
             Require(i.Status=="Pending");
-            if(body.Operation=="Revoke"){i.Status="Revoked"; i.SealedDelivery=null;}
+            if(body.Operation=="Revoke"){i.Status="Revoked"; MailOutbox.Finish(i, "Cancelled");}
             else await Prepare(i,delivery);
             return i.Id;
         });
@@ -63,7 +63,7 @@ public sealed partial class PortalController
             var created=await accounts.CreateAsync(new ProvisionRequest{Email=i.Email,Role=i.Role,
                 InstitutionalId=i.InstitutionalId,Password=body.Password},Ct);
             i.Status="Used";
-            i.SealedDelivery=null;
+            MailOutbox.Finish(i, "Redeemed");
             Notify(created.Id,"Account","Invitation accepted. Your university account is active.");
             return i.Id;
         });
