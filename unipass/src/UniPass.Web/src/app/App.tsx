@@ -1,3 +1,4 @@
+import { offlineDemo } from '@/demo/mode'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Navigate, Route, Routes, useNavigate, useLocation } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
@@ -7,6 +8,7 @@ import { me, Session, endSession, type Account } from '@/features/authentication
 import { problem, resetProof } from '@/services/api/client'
 import { useTheme } from './Brand'
 import { pages, path } from './navigation'
+const Explore = lazy(() => import('@/demo/Explore'))
 const Shell = lazy(() => import('./Shell').then((m) => ({ default: m.Shell })))
 const AccessPage = lazy(() =>
   import('@/features/authentication/Access').then((m) => ({ default: m.AccessPage })),
@@ -106,6 +108,18 @@ export default function App() {
     const focus = () => {
       if (!document.hidden && current.current) void refresh()
     }
+    const switchRole = () => {
+      if (!offlineDemo || !current.current) return
+      const id = seq.current
+      void endSession()
+        .then(() => {
+          if (id !== seq.current) return
+          replace(null)
+          navigate('/login', { replace: true })
+        })
+        .catch((e) => setIssue(problem(e)))
+    }
+    if (offlineDemo) window.addEventListener('unipass-demo-switch', switchRole)
     const restore = (event: PageTransitionEvent) => {
       if (event.persisted) {
         set(undefined)
@@ -126,6 +140,7 @@ export default function App() {
     const timer = setInterval(focus, 60000)
     if (current.current === undefined) void refresh()
     return () => {
+      window.removeEventListener('unipass-demo-switch', switchRole)
       clearInterval(timer)
       bc?.close()
       window.removeEventListener('unipass-expired', expired)
@@ -174,6 +189,7 @@ export default function App() {
         )}
       </main>
     )
+  if (offlineDemo && !account) return <Explore onSelect={transition} />
   const publicPages = [
     '/activate',
     '/login',
@@ -186,6 +202,8 @@ export default function App() {
     '/locked',
   ]
   const publicRoute = publicPages.includes(location.pathname)
+  if (offlineDemo && account && ['/403', '/404'].includes(location.pathname))
+    return <Navigate to={path(account.role)} replace />
   if (!account || ['/403', '/404'].includes(location.pathname)) {
     return publicRoute ? (
       <AccessPage theme={theme} user={account} onLogin={transition} />
