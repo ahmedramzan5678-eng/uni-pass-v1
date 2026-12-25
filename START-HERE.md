@@ -1,24 +1,31 @@
-# UET Lahore campus portal
+# Try UniPass 1.3.0
 
-Use this revision for the Scrolltide-inspired design. It supersedes the earlier Obsidian Titanium draft. The same React application serves desktop browsers and the Android WebView.
+## Android
 
-## What changed
+Use `UniPass-Deliverables/Android/UniPass-1.3.0.apk` in the delivery ZIP or the matching separate APK. It is a signed evaluation package for Android 9 or later with a current Android System WebView. It uses the package ID `com.unipass.app.pilot`. The earlier app can remain installed. Look for **UniPass Pilot** in the launcher. This evaluation build uses a new signing identity. The new one opens with **Explore offline demo**.
 
-- The sign-in page combines a responsive titanium pass, a frosted form, animated contours and an illustrated guide to campus services. The illustration is stylized. The UET crest is the existing university asset from https://ecat.uet.edu.pk/images/logo.webp.
-- Students can open the pass from the dashboard or the mobile dock, flip it to view their university email and close it. The pass is for reference only. It grants no entry and records no attendance.
-- The agenda links to the timetable. The dial counts records marked Present, with the remaining statuses listed separately. This is a summary of returned records. The project has no GPA endpoint.
-- The student dashboard and role-specific welcome panels use local SVG artwork and CSS perspective. The browser follows the device theme at first launch and remembers the selected theme. Reduced motion disables tilt and animated transitions.
-- The Android connection screen and server bar use the same dark palette. The existing certificate, endpoint and session policies remain in place.
+Choose that button and select a role. Use the top bar to switch roles. No server, login or campus Wi-Fi is needed in the demo. A native device launch still needs confirmation.
 
-## Run the project
+## Computer
 
-1. Extract the whole folder. Read `unipass/LOCAL_STARTUP_GUIDE.md` for the configuration and isolated test database required on your workstation. Keep your private configuration separate from the archive.
-2. The compiled portal is included in `unipass/src/UniPass.Web/dist`. Use the existing local launcher with the configured API. Opening the production index directly will not establish a session.
-3. For a clean rebuild, use Node 22.13 or later in `unipass/src/UniPass.Web`. Run `npm ci`, `npm test`, `npm run lint`, `npm run checkformat` and `npm run build` in that order.
-4. For Android, follow `unipass/docs/Android/ANDROID_BUILD_GUIDE.md` on the Windows development machine after the web build. The packaging script uses your local issuer and signing identity. **The APK under UniPass-Deliverables is the original reference build. It does not contain this revision.**
+Open `UniPass-Offline-1.3.0.html` from the delivery ZIP or the separate download in a current browser. Open the account menu to switch roles. This self-contained copy uses sample data and blocks network calls. The local browser must allow JavaScript. It needs no Windows installation.
 
-## Verification
+## Five-minute walkthrough
 
-The web production build, type checks, lint, formatting and 26 unit tests passed. Chromium checks used simulated API responses across all five role dashboards. Checks covered responsive widths from 320 to 1440 pixels, the mobile menu, theme changes, pass interaction and automated accessibility scans on sample screens. The Android resource XML files were parsed. A live database, a signed Android build and physical hardware were unavailable for testing.
+1. Choose Student. Open My Pass and flip it. The sample pass grants no access.
+2. Submit a leave request. Keep its number and switch to Administrator without reloading.
+3. Review the request under Leave. Switch back to Student and check the decision and notification.
+4. In Librarian, issue the available copy LIB-002 to DEMO-CS-001 with a future due date. Return it using the loan number.
+5. Register a fictional visitor as Security Staff. Approve the visit as Administrator. Record entry and exit as Security Staff.
+6. Explore the teacher timetable. Under Administrator, use Reports to filter and export CSV, XLSX or PDF.
 
-The separate offline HTML preview uses sample data and makes no requests to the university. It does not save requests or changes to university records. The production app has no demo sign-in.
+7. In Administrator → Attendance, open the RFID attendance simulator. Suspend the sample card and reactivate it. Scan and simulate a mismatch, then scan again and simulate a match within 90 seconds. Switch to Student → Notifications to see the recording. The simulation never opens a camera.
+8. Open Account Activity for recent sample events. Connected mode shows up to 20 personal account events.
+
+Use fictional details only. Leaving or reloading clears the sample records. Files explicitly exported to the device remain there. The native demo, HTML demo and live service keep separate data.
+
+## Connected mode
+
+The live option needs a private IPv4 address, the matching trusted issuer and an operator-configured backend on port 5443. This build embeds the public development issuer from the original team APK. A different issuer needs a paired build. Do not bypass certificate errors. Deploy the matching API and confirm all eight database migrations, ending with InvitationDispatch. See [project status](PROJECT-STATUS.md) before live evaluation.
+
+The archived UniPass-Debug.apk is a separate 1.1.0 reference. Its digest and the older Android manuals describe that version.
