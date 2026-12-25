@@ -4,7 +4,8 @@ namespace UniPass.Api.Contracts;
 
 public class CardInput
 {
-    [Required, RegularExpression(@"^DEMO-[A-Z0-9]{4,24}\z")]
+    internal const string DemoCodePattern = @"^DEMO-[A-Z0-9]{4,24}\z";
+    [Required, RegularExpression(DemoCodePattern)]
     public required string Code { get; init; }
 }
 
