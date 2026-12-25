@@ -1,0 +1,80 @@
+.explore {
+  max-width: 36rem;
+  margin: auto;
+  padding: clamp(18px, 5vw, 36px);
+  color: var(--ink);
+}
+.explore .brand {
+  display: flex;
+}
+.explore-intro {
+  margin: 26px 0 18px;
+}
+.explore-intro > span {
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  font-size: 0.72rem;
+  color: var(--link);
+}
+.explore h1 {
+  font-size: clamp(1.85rem, 8vw, 2.7rem);
+  letter-spacing: -0.05em;
+  line-height: 1.15;
+  margin: 0.4rem 0 0.6rem;
+}
+.explore p,
+.journeys small {
+  color: var(--sub);
+  line-height: 1.5;
+}
+.explore > p {
+  margin-top: 1rem;
+  font-size: 0.86rem;
+}
+.journeys {
+  display: grid;
+  gap: 0.65rem;
+}
+.journeys button {
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  gap: 14px;
+  min-height: 76px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--glass);
+  box-shadow: var(--shade);
+  text-align: start;
+}
+.journeys button:first-child {
+  background: var(--spectrum);
+  color: #111322;
+  border-color: transparent;
+}
+.journeys button:first-child small {
+  color: #232844;
+}
+.journeys button > svg {
+  flex-shrink: 0;
+  width: 22px;
+}
+.journeys span {
+  flex: 1;
+}
+.journeys small,
+.journeys strong {
+  display: block;
+}
+.journeys small {
+  margin-top: 2px;
+  font-size: 0.82rem;
+}
+.journeys button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.journeys button:active {
+  box-shadow: inset 0 0 0 2px var(--focus);
+}

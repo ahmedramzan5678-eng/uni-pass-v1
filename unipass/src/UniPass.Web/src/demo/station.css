@@ -1,0 +1,27 @@
+.sample-station {
+  display: grid;
+  gap: 1rem;
+  line-height: 1.55;
+}
+.sample-station .row {
+  flex-wrap: wrap;
+}
+.sample-credential {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border: 1px solid var(--line);
+  background: var(--spectrum);
+  color: #10131c;
+  border-radius: 1rem;
+  padding: 1rem;
+  max-width: 23rem;
+}
+.sample-credential small {
+  display: block;
+  color: inherit;
+  letter-spacing: 0.03em;
+}
+.sample-station [role='status'] {
+  font-weight: 600;
+}
