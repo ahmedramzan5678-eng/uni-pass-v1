@@ -36,6 +36,8 @@ public sealed partial class UniPassDbContext
         m.Entity<Classroom>().HasIndex(x => x.Name).IsUnique();
         m.Entity<Term>().ToTable(t => t.HasCheckConstraint("CK_Term_Dates", "[Start] <= [End]"));
         var invitations = m.Entity<Invitation>();
+        invitations.HasIndex(x => x.DeliveryId).IsUnique().HasFilter("[DeliveryId] IS NOT NULL");
+        invitations.HasIndex(x => x.DispatchUtc).HasFilter("[DispatchUtc] IS NOT NULL");
         invitations.HasIndex(x => x.Email).IsUnique().HasFilter("[Status]='Pending'");
         invitations.HasIndex(x => new { x.Role, x.InstitutionalId }).IsUnique().HasFilter("[Status]='Pending' AND [InstitutionalId] IS NOT NULL");
         invitations.ToTable(t => t.HasCheckConstraint("CK_Invitation", "[Status] IN ('Pending','Used','Revoked') AND DATALENGTH([Digest])=32 AND (([Role] IN ('Student','Teacher') AND [InstitutionalId] IS NOT NULL) OR ([Role] IN ('Administrator','Security Staff','Librarian') AND [InstitutionalId] IS NULL))"));
