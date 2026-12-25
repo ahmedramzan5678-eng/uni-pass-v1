@@ -10,7 +10,7 @@ public enum AuditAction
     InvitationCreated, InvitationRevoked, InvitationResent, InvitationRedeemed, PersonChanged,
     AcademicChanged, ManualVerification, CorrectionRequested, CorrectionDecided, LeaveSubmitted,
     LeaveDecided, BookRegistered, CopyRegistered, LoanIssued, LoanReturned, VisitRegistered,
-    VisitEntered, VisitExited, ComplaintFiled, ComplaintAnswered, NotificationRead, AnnouncementSent, VisitReviewed
+    VisitEntered, VisitExited, ComplaintFiled, ComplaintAnswered, NotificationRead, AnnouncementSent, VisitReviewed, InvitationBounced
 }
 
 public sealed class AuditEvent

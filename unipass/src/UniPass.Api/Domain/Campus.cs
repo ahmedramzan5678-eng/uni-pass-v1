@@ -10,6 +10,10 @@ public sealed class Invitation
     [MaxLength(48)] public string? InstitutionalId { get; set; }
     [MaxLength(32)] public required byte[] Digest { get; set; }
     public byte[]? SealedDelivery { get; set; }
+    [MaxLength(16)] public string? DeliveryState { get; set; }
+    public Guid? DeliveryId { get; set; }
+    public int DeliveryAttempts { get; set; }
+    public DateTime? DispatchUtc { get; set; }
     public DateTime ExpiresUtc { get; set; }
     [MaxLength(12)] public string Status { get; set; } = "Pending";
     [Timestamp] public byte[] Version { get; set; } = [];
