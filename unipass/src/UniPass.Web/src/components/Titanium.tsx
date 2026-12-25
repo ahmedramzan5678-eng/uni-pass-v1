@@ -1,3 +1,4 @@
+import { offlineDemo } from '@/demo/mode'
 import { useEffect, useId, useRef, type PointerEvent } from 'react'
 import { ArrowUpRight, RotateCw } from 'lucide-react'
 import crest from '@/app/crest.png'
@@ -122,7 +123,9 @@ export function Titanium({
               <img src={crest} alt="" />
               <span>
                 <strong>UET Lahore</strong>
-                <span className="pass-cap">{name ? 'Student pass' : 'Campus portal'}</span>
+                <span className="pass-cap">
+                  {name ? (offlineDemo ? 'Sample pass' : 'Student pass') : 'Campus portal'}
+                </span>
               </span>
               {name && (expanded ? <RotateCw /> : <ArrowUpRight />)}
             </span>
@@ -135,7 +138,9 @@ export function Titanium({
                 University account <RotateCw />
               </span>
               <span className="pass-name">{email}</span>
-              <span className="pass-foot">Student · UET Lahore</span>
+              <span className="pass-foot">
+                {offlineDemo ? 'Sample · No access' : 'Student · UET Lahore'}
+              </span>
             </span>
           )}
         </span>
