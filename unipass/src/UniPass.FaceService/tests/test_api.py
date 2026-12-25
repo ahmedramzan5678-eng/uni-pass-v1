@@ -69,7 +69,7 @@ class FaceApiTests(unittest.TestCase):
     @patch("app.routes.extract_face_feature")
     @patch("app.auth.SERVICE_AUTH_KEY", TEST_KEY)
     def test_enroll_success(self, mock_extract):
-        mock_extract.return_value = np.zeros((1, 128), dtype=np.float32)
+        mock_extract.return_value = np.ones((1, 128), dtype=np.float32)
 
         response = self.client.post(
             "/v1/enroll",
@@ -85,13 +85,13 @@ class FaceApiTests(unittest.TestCase):
     @patch("app.routes.extract_face_feature")
     @patch("app.auth.SERVICE_AUTH_KEY", TEST_KEY)
     def test_verify_success(self, mock_extract, mock_compare):
-        mock_extract.return_value = np.zeros((1, 128), dtype=np.float32)
+        mock_extract.return_value = np.ones((1, 128), dtype=np.float32)
 
         response = self.client.post(
             "/v1/verify",
             data={
                 "image": (io.BytesIO(b"test-image"), "test.jpg"),
-                "reference_feature": json.dumps([0.0] * 128)
+                "reference_feature": json.dumps([0.1] * 128)
             },
             headers=self.headers
         )

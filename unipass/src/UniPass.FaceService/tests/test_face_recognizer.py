@@ -24,8 +24,8 @@ class FaceRecognizerTests(unittest.TestCase):
             / "src"
             / "UniPass.FaceService"
             / "tests"
-            / "images"
-            / "test_face.jpg"
+            / "synthetic"
+            / "avatar.jpg"
         )
         cls.image_bytes = cls.image_path.read_bytes()
 

@@ -20,7 +20,7 @@ class VerifierContractTests(unittest.TestCase):
         cls.key = secrets.token_hex(32)
         cls.headers = {"X-UniPass-Service-Key": cls.key, "X-Correlation-ID": str(uuid.uuid4())}
         cls.client = create_app().test_client()
-        cls.picture = (Path(__file__).parent / "images/test_face.jpg").read_bytes()
+        cls.picture = (Path(__file__).parent / "synthetic/avatar.jpg").read_bytes()
 
     def post(self, data, route="enroll"):
         with patch("app.auth.SERVICE_AUTH_KEY", self.key):

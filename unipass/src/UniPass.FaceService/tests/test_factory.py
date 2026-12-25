@@ -31,7 +31,7 @@ def test_real_models_in_http_pipeline(service):
     client, headers = service
     assert client.get("/health").status_code == 401
     assert client.get("/health", headers=headers).status_code == 200
-    image = (Path(__file__).parent / "images/test_face.jpg").read_bytes()
+    image = (Path(__file__).parent / "synthetic/avatar.jpg").read_bytes()
     response = client.post("/v1/enroll", headers=headers, data={"image": (io.BytesIO(image), "a.jpg")})
     assert response.status_code == 200
     assert len(response.json["feature"]) == 128
@@ -74,3 +74,28 @@ def test_missing_model(model, tmp_path):
     with patch("app.services.model_loader." + model, tmp_path / "missing"):
         with pytest.raises(FileNotFoundError):
             load_models()
+
+
+def test_unexpected_fields_and_zero_reference_rejected(service):
+    client, headers = service
+    picture = (Path(__file__).parent / "synthetic/avatar.jpg").read_bytes()
+    for route, fields in [("enroll", {"identity": "test"}),
+                          ("verify", {"reference_feature": json.dumps([0] * 128)})]:
+        reply = client.post("/v1/" + route, headers=headers, data={
+            "image": (io.BytesIO(picture), "sample.jpg"), **fields})
+        assert reply.status_code == 400
+        assert "feature" not in reply.json
+
+
+def test_bounded_upload_does_not_spool_to_disk(service):
+    request_type = service[0].application.request_class
+    capture = request_type._get_file_stream(None, 1024 * 1024, "image/jpeg")
+    assert isinstance(capture, io.BytesIO)
+
+
+def test_corrupt_weights_are_rejected_before_inference(tmp_path):
+    from app.config import YUNET_MODEL
+    file = tmp_path / YUNET_MODEL.name
+    file.write_bytes(b"partial")
+    with patch("app.services.model_loader.YUNET_MODEL", file), pytest.raises(ValueError):
+        load_models()
