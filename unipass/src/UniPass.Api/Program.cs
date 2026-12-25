@@ -55,7 +55,7 @@ public partial class Program
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddScoped<AuditLog>();
         builder.Services.AddScoped<DevelopmentMailbox>();
-        builder.Services.AddScoped<IInvitationDelivery>(sp=>sp.GetRequiredService<DevelopmentMailbox>());
+
         builder.Services.AddScoped<DemoSeeder>();
         builder.Services.AddScoped<OfferingService>();
         builder.Services.AddScoped<DemoPolicy>();
@@ -77,6 +77,17 @@ public partial class Program
         });
 
         configure?.Invoke(builder);
+        var mail = builder.Configuration.GetSection("Mail").Get<MailOptions>() ?? new MailOptions();
+        mail.Validate();
+        builder.Services.AddSingleton(mail);
+        builder.Services.AddSingleton<ICampusMail, CampusMail>();
+        builder.Services.AddScoped<MailOutbox>();
+        if (mail.Enabled)
+        {
+            builder.Services.AddScoped<IInvitationDelivery>(sp => sp.GetRequiredService<MailOutbox>());
+            builder.Services.AddHostedService<MailWorker>();
+        }
+        else builder.Services.AddScoped<IInvitationDelivery>(sp => sp.GetRequiredService<DevelopmentMailbox>());
         var mobile=MobileEndpoint.Configure(builder);
         var app = builder.Build();
         mobile?.Restrict(app);
