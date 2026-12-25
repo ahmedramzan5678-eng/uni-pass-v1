@@ -19,7 +19,7 @@ internal static class RoleLab
     const string Instance = @".\SQLEXPRESS";
     const string Email = "admin@unipass.test";
     static readonly string[] History = ["20261211134249_InitialAcademicFoundation", "20261212172508_FoundationAudit",
-        "20261212173001_IdentityAndDevices", "20261213072122_Stage4Attendance","20261214170052_CampusOperations","20261214171605_VisitReview","20261214184554_CampusLinks"];
+        "20261212173001_IdentityAndDevices", "20261213072122_Stage4Attendance","20261214170052_CampusOperations","20261214171605_VisitReview","20261214184554_CampusLinks","20261225191056_InvitationDispatch"];
     static readonly (string Name, string Role, string? Link)[] People = [
         ("admin", CampusRoles.Administrator, null), ("student", CampusRoles.Student, "DEMO-S01"),
         ("teacher", CampusRoles.Teacher, "DEMO-T01"), ("security", CampusRoles.SecurityStaff, null),
