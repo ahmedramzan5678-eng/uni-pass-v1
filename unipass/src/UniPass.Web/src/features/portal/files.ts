@@ -99,18 +99,27 @@ export async function makeReport(format: Format, title: string, rows: Data) {
     for (const [k, v] of row.entries()) {
       if (!v) continue
       const cleaned = v.replace(/\s/g, ' ')
-      // Fail closed if the PDF font cannot preserve the user's text.
-      font.encodeText(cleaned)
-      let part = ''
+      const arabic = /\p{Script=Arabic}/u.test(cleaned)
       const lines: string[] = []
-      for (const char of cleaned) {
-        if (font.widthOfTextAtSize(part + char, 10) > 397) {
-          lines.push(part)
-          part = ''
+      if (arabic) {
+        const { shapeArabic } = await import('./arabic')
+        lines.push(...(await shapeArabic(cleaned)))
+      } else {
+        font.encodeText(cleaned)
+        let part = '',
+          width = 0
+        for (const char of cleaned) {
+          const advance = font.widthOfTextAtSize(char, 10)
+          if (width + advance > 397) {
+            lines.push(part)
+            part = ''
+            width = 0
+          }
+          width += advance
+          part += char
         }
-        part += char
+        lines.push(part)
       }
-      lines.push(part)
       for (const [n, line] of lines.entries()) {
         if (y < 48) {
           page = doc.addPage()
@@ -124,15 +133,22 @@ export async function makeReport(format: Format, title: string, rows: Data) {
             font: bold,
             color: navy,
           })
-        page.drawText(line, { x: 139, y, size: 10, font, color: navy })
-        y -= 14
+        if (arabic) {
+          const image = await doc.embedPng(line)
+          page.drawImage(image, { x: 139, y: y - 8, width: 397, height: 22 })
+          y -= 22
+        } else {
+          page.drawText(line, { x: 139, y, size: 10, font, color: navy })
+          y -= 14
+        }
       }
     }
     y -= 14
   }
   return new Blob([new Uint8Array(await doc.save())], { type: 'application/pdf' })
 }
-export async function saveReport(blob: Blob, filename: string) {
+export async function saveReport(blob: Blob, filename: string, signal?: AbortSignal) {
+  signal?.throwIfAborted()
   const bridge = (
     window as Window & { UniPassFiles?: { save: (name: string, content: string) => boolean } }
   ).UniPassFiles
@@ -144,6 +160,7 @@ export async function saveReport(blob: Blob, filename: string) {
       reader.onload = () => resolve(String(reader.result).split(',')[1])
       reader.readAsDataURL(blob)
     })
+    signal?.throwIfAborted()
     if (!bridge.save(filename, data)) throw Error('Export unavailable')
   } else {
     const a = document.createElement('a')

@@ -124,7 +124,7 @@ export function tasks(section: string, r: Role): Action[] {
             text('institutionalId', 'Institutional ID', 48, true),
           ],
           undefined,
-          'Enter an existing institutional ID only for a Student or Teacher. Development delivery requires a verified local operator. Codes expire after 24 hours.',
+          'Enter an existing institutional ID only for a Student or Teacher. Codes expire after 24 hours. Private codes require operator collection. Accepted means the email relay accepted the message.',
         ),
         abc(
           'Manage invitation',

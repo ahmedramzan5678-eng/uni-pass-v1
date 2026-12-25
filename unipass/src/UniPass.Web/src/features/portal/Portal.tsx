@@ -1,4 +1,5 @@
-import { useState, useRef, type FormEvent } from 'react'
+import { offlineDemo, demoTask } from '@/demo/mode'
+import { useState, useRef, useEffect, type FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { Download, ChevronLeft, ChevronRight, RefreshCw, Plus, X } from 'lucide-react'
@@ -30,6 +31,23 @@ const schema = z.object({
   page: z.number().int().positive(),
   rows: z.array(row),
 })
+const reportLimit = 2000
+const snapshotSchema = schema.extend({
+  snapshot: z.literal(true),
+  page: z.literal(1),
+  rows: z.array(row).max(reportLimit),
+})
+async function snapshot(endpoint: string, total: number, signal: AbortSignal) {
+  if (total > reportLimit) throw new ApiError(413)
+  const result = await request(endpoint + 'snapshot=true&page=1', snapshotSchema, { signal })
+  if (
+    result.total !== total ||
+    result.rows.length !== total ||
+    new Set(result.rows.map((r) => r.id)).size !== total
+  )
+    throw new ApiError(409)
+  return result.rows
+}
 const receipt = z.object({ id: z.string().min(1) })
 const card = z.object({ id: z.number(), status: z.string(), mode: z.literal('DEMO MODE') })
 function control(f: Field, preset: string) {
@@ -115,10 +133,8 @@ async function save(action: Action, form: HTMLFormElement) {
   }
   const record = await request('/portal/' + action.endpoint, receipt, { method: 'POST', body })
   if (action.endpoint === 'invite' || body.operation === 'Resend')
-    return (
-      'Invitation queued for private operator collection. No email sent. Reference ' + record.id
-    )
-  return action.title + ' · Saved · ' + record.id
+    return 'Invitation saved. Check Invitations for delivery status. Reference ' + record.id
+  return action.title + (offlineDemo ? ' · Saved in demo · ' : ' · Saved · ') + record.id
 }
 function Operations({
   actions,
@@ -259,7 +275,7 @@ export default function Portal({ section }: { section: string }) {
   const [params, setParams] = useSearchParams()
   const account = useAccount(),
     choices = lists(section, account.role),
-    actions = tasks(section, account.role)
+    actions = tasks(section, account.role).filter((a) => demoTask(a.endpoint))
   const [area, setArea] = useState(choices[0]),
     [page, setPage] = useState(1)
   const [choice, setChoice] = useState(''),
@@ -295,31 +311,31 @@ export default function Portal({ section }: { section: string }) {
     setPage(1)
     setError('')
   }
+  const activeExport = useRef<AbortController | null>(null)
+  useEffect(() => () => activeExport.current?.abort(), [endpoint])
   async function download(format: Format) {
-    if (exporting || !data) return
-    const thisExport = endpoint
+    if (activeExport.current || !data) return
+    const task = new AbortController()
+    activeExport.current = task
     setExporting(true)
     setError('')
     try {
-      const all = []
-      for (let i = 1; all.length < data.total; i++) {
-        const part = await get(i)
-        if (part.total !== data.total || !part.rows.length || part.page !== i) throw new Error()
-        all.push(...part.rows)
-      }
-      if (all.length !== data.total || new Set(all.map((x) => x.id)).size !== all.length)
-        throw new Error()
+      const all = await snapshot(endpoint, data.total, task.signal)
+      task.signal.throwIfAborted()
       const blob = await makeReport(format, titles[area], all)
-      if (!top.current || thisExport !== top.current.dataset.query) return
+      if (!top.current || task.signal.aborted || endpoint !== top.current.dataset.query) return
       await saveReport(
         blob,
         'UniPass-' + area + '-' + new Date().toISOString().slice(0, 10) + '.' + format,
+        task.signal,
       )
     } catch {
-      setError(
-        'Export stopped. Refresh records, narrow the selection or try XLSX for extended characters.',
-      )
+      if (!task.signal.aborted)
+        setError(
+          'Export stopped. Refresh records, narrow the selection or try XLSX for extended characters.',
+        )
     } finally {
+      activeExport.current = null
       setExporting(false)
     }
   }
@@ -341,6 +357,13 @@ export default function Portal({ section }: { section: string }) {
           </Button>
         }
       >
+        {offlineDemo && (
+          <Note>
+            {section === 'borrowing'
+              ? 'Sample account DEMO-CS-001 · Available barcodes start at LIB-002.'
+              : 'Offline sample records. Only supported practice actions are shown.'}
+          </Note>
+        )}
         {actions.length > 0 && (
           <Operations
             actions={actions}
@@ -450,7 +473,12 @@ export default function Portal({ section }: { section: string }) {
           </form>
         </div>
         {error && <Note kind="error">{error}</Note>}
-        {report && data && data.total > 0 && (
+        {report && data && data.total > reportLimit && (
+          <Note>
+            Narrow the filters to 2,000 records or fewer to see totals and download reports.
+          </Note>
+        )}
+        {report && data && data.total > 0 && data.total <= reportLimit && (
           <Summary key={endpoint} endpoint={endpoint} total={data.total} />
         )}
         {result.error ? (
@@ -470,7 +498,7 @@ export default function Portal({ section }: { section: string }) {
                     <Button
                       key={f}
                       variant="outline"
-                      disabled={exporting || !data.total}
+                      disabled={exporting || !data.total || data.total > reportLimit}
                       onClick={() => void download(f)}
                     >
                       <Download />
@@ -497,7 +525,9 @@ export default function Portal({ section }: { section: string }) {
                         </div>
                         {x.category && <small>Category · {x.category}</small>}
                         <p>{x.detail}</p>
-                        {area === 'users' && <Link to={'/admin/users/' + x.id}>View account</Link>}
+                        {area === 'users' && !offlineDemo && (
+                          <Link to={'/admin/users/' + x.id}>View account</Link>
+                        )}
                         {area === 'notifications' && (
                           <Link to={'?message=' + x.id}>View message</Link>
                         )}
@@ -678,7 +708,7 @@ function Summary({ endpoint, total }: { endpoint: string; total: number }) {
     enabled: open,
     queryKey: ['portal', me.id, 'totals', endpoint, total],
     queryFn: async ({ signal }) => {
-      const rows = await collect(endpoint, signal, total)
+      const rows = await snapshot(endpoint, total, signal)
       const counts = new Map<string, number>()
       for (const r of rows) counts.set(r.status, (counts.get(r.status) ?? 0) + 1)
       return Array.from(counts.entries())
