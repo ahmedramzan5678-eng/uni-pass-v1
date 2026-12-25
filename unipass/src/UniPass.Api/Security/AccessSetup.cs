@@ -144,7 +144,7 @@ public static class AccessSetup
                 ((ctx.Request.Query.Count > 0 &&
                  (!HttpMethods.IsGet(ctx.Request.Method) || ctx.Request.Query.Any(p => p.Value.Count != 1 ||
                       !(ctx.Request.Path.StartsWithSegments("/api/portal/list") ?
-                        new[]{"q","status","term","course","from","to","page","sort","ref","category"} :
+                        new[]{"q","status","term","course","from","to","page","sort","ref","category","snapshot"} :
                         string.Equals(ctx.Request.Path.Value,"/api/offerings",StringComparison.OrdinalIgnoreCase) ?
                         new[] {"term","limit"} : Array.Empty<string>()).Contains(p.Key,StringComparer.OrdinalIgnoreCase)))) ||
                  (HttpMethods.IsGet(ctx.Request.Method) && (ctx.Request.ContentLength > 0 ||
