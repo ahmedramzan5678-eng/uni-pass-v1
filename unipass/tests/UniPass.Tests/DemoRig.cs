@@ -26,9 +26,9 @@ internal sealed class DemoRig : IAsyncDisposable
     internal const string Auth = "/api/auth/";
     internal const string Devices = "/api/admin/devices";
     internal static string Root => Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../.."));
-    internal static string Python => Path.Combine(Root, ".venv/Scripts/python.exe");
+    internal static string Python => Path.Combine(Root, OperatingSystem.IsWindows() ? ".venv/Scripts/python.exe" : ".venv/bin/python");
     internal static string Service => Path.Combine(Root, "src/UniPass.FaceService");
-    internal static byte[] Image => File.ReadAllBytes(Path.Combine(Service, "tests/images/test_face.jpg"));
+    internal static byte[] Image => File.ReadAllBytes(Path.Combine(Service, "tests/synthetic/avatar.jpg"));
     private readonly SqlSandbox box;
     internal readonly DemoTime Clock = new();
     internal WebApplication App { get; private set; } = null!;

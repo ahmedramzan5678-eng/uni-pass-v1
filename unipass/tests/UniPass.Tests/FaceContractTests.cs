@@ -56,8 +56,9 @@ public sealed class FaceContractTests
                 similarity = failure == "missing" ? (double?)null : failure == "range" ? 1.2 : 1
             }) };
         }));
+        // The stub checks transport and error handling only. No biometric fixture is needed.
         var error = await Assert.ThrowsAsync<ApiException>(() => Client(http, failure != "unset", testTimeout: failure == "timeout")
-            .CompareAsync(DemoRig.Image, Enumerable.Repeat(0.1f, 128).ToArray(), id, default));
+            .CompareAsync(new byte[] { 255, 216, 255, 217 }, Enumerable.Repeat(0.1f, 128).ToArray(), id, default));
         Assert.Equal(expected, error.Status);
     }
 
