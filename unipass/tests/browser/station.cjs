@@ -17,7 +17,7 @@ async function main() {
     phone.setDefaultTimeout(6000);
     const errors = [];
     phone.on('pageerror', () => errors.push(true));
-    const fixture = fs.readFileSync(path.resolve(__dirname, '../../src/UniPass.FaceService/tests/images/test_face.jpg'));
+    const fixture = fs.readFileSync(path.resolve(__dirname, '../../src/UniPass.FaceService/tests/synthetic/avatar.jpg'));
     await phone.route('**/synthetic.jpg', route => route.fulfill({contentType:'image/jpeg',body:fixture}));
     await phone.addInitScript(() => {
       window.failure = 'NotAllowedError';
@@ -134,12 +134,13 @@ async function main() {
     await run();
     await status('Check the official record');
     step = 'offline';
-    // Force offline detection at submit, after the preview starts.
+    // Loss of connectivity releases the preview before a submission can start.
     await phone.click('#start');
     await phone.locator('#submit:enabled').waitFor();
     await context.setOffline(true);
-    await phone.click('#submit');
     await status('Offline');
+    check(await phone.isDisabled('#submit') && await phone.evaluate(() => !document.querySelector('video').srcObject),
+      'offline releases camera and prevents capture');
     await context.setOffline(false);
     step = 'unconfirmed upload';
     await phone.route('**/capture/**', route => route.abort('internetdisconnected'), {times:1});
