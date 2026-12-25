@@ -1,3 +1,4 @@
+import { offlineDemo } from '@/demo/mode'
 import Portal from '@/features/portal/Portal'
 import { useQuery } from '@tanstack/react-query'
 import { RefreshCw } from 'lucide-react'
@@ -116,7 +117,15 @@ export default function Governance({ section }: { section: string }) {
   return (
     <div className="stack">
       <h1>{settings ? 'System settings' : 'Audit logs'}</h1>
-      {settings ? <Health /> : <Portal section={section} />}
+      {settings ? (
+        offlineDemo ? (
+          <p>Live service checks are unavailable in the offline demo.</p>
+        ) : (
+          <Health />
+        )
+      ) : (
+        <Portal section={section} />
+      )}
       <Guide
         title={settings ? 'Configuration' : 'Audit services'}
         items={settings ? policies : audit}
