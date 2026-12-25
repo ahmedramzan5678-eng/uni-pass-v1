@@ -19,7 +19,8 @@ public final class MainActivity extends Activity {
     private WebView browser;
     private String origin;
     private byte[] pending;
-    private boolean hidden;
+    private boolean hidden, demo;
+    private static final String SAMPLE_ORIGIN="https://demo.unipass.invalid";
     private final AtomicBoolean exporting=new AtomicBoolean();
 
     @Override protected void onCreate(Bundle b){
@@ -35,7 +36,8 @@ public final class MainActivity extends Activity {
         });
         setContentView(root);
         String previous=getPreferences(0).getString("server",null);
-        if(previous==null)setup();else open(previous);
+        if(previous==null)setup();
+        else try {open(previous);} catch(IllegalArgumentException badHost){setup();}
     }
     private int dp(int v){return (int)(v*getResources().getDisplayMetrics().density);}
     private TextView label(String text,int size){
@@ -44,15 +46,35 @@ public final class MainActivity extends Activity {
         t.setPadding(0,dp(8),0,dp(8));
         return t;
     }
+    private Button action(String caption,boolean primary) {
+        Button b=new Button(this);
+        b.setText(caption);b.setAllCaps(false);
+        b.setBackgroundTintList(null);
+        b.setBackgroundResource(primary?R.drawable.connect_button:R.drawable.connection);
+        b.setTextColor(primary?Color.rgb(15,15,24):Color.WHITE);
+        b.setMinHeight(dp(50));b.setPadding(dp(12),dp(8),dp(12),dp(8));
+        return b;
+    }
     private void setup(){
+        demo=false;hidden=false;
         root.removeAllViews();
         LinearLayout box=new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(24),dp(42),dp(24),dp(20));
+        box.setPadding(dp(24),dp(24),dp(24),dp(24));
         ScrollView scroll=new ScrollView(this);scroll.setBackgroundResource(R.drawable.surface);scroll.addView(box);root.addView(scroll);
-        ImageView icon=new ImageView(this);icon.setImageResource(R.drawable.badge);
+        ImageView icon=new ImageView(this);icon.setImageResource(R.drawable.crest);icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         box.addView(icon,new LinearLayout.LayoutParams(dp(86),dp(86)));
-        box.addView(label("UET Lahore",34));
+        box.addView(label("UniPass",34));
+        TextView subtitle=label("UET Lahore   /   Campus portal",16);
+        subtitle.setTextColor(Color.rgb(204,199,255));box.addView(subtitle);
+        Button sample=action("Explore offline demo",true);
+        sample.setOnClickListener(v->open(null));
+        LinearLayout.LayoutParams sampleSize=new LinearLayout.LayoutParams(-1,-2);
+        sampleSize.setMargins(0,dp(20),0,dp(4));box.addView(sample,sampleSize);
+        box.addView(label("Try five roles with sample records. No server, account or Wi-Fi needed.",15));
+        View line=new View(this);line.setBackgroundColor(0x44ffffff);
+        LinearLayout.LayoutParams sep=new LinearLayout.LayoutParams(-1,dp(1));
+        sep.setMargins(0,dp(16),0,dp(14));box.addView(line,sep);
         box.addView(label("Connect to your campus",22));
         box.addView(label("Enter the private IPv4 address shown by the UniPass mobile launcher. Use a trusted Wi-Fi network.",16));
         EditText address=new EditText(this);
@@ -62,7 +84,7 @@ public final class MainActivity extends Activity {
         address.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);
         address.setText(getPreferences(0).getString("server",""));
         box.addView(address);
-        Button next=new Button(this);next.setText("Connect securely");
+        Button next=action("Connect securely",false);
         next.setOnClickListener(v->{
             String host=address.getText().toString().trim();
             try {Endpoint.origin(host);}catch(IllegalArgumentException ex){address.setError("Enter a private IPv4 address without a port.");return;}
@@ -75,18 +97,18 @@ public final class MainActivity extends Activity {
                 });
             }else open(host);
         });
-        next.setBackgroundTintList(null);
-        next.setBackgroundResource(R.drawable.connect_button);
-        next.setTextColor(Color.rgb(15,15,24));
-        next.setAllCaps(false);
-        LinearLayout.LayoutParams connectSize=new LinearLayout.LayoutParams(-1,dp(54));
+        LinearLayout.LayoutParams connectSize=new LinearLayout.LayoutParams(-1,-2);
         connectSize.setMargins(0,dp(14),0,dp(20));
         box.addView(next,connectSize);
-        box.addView(label("Development build   ·   HTTPS 5443",14));
-        box.addView(label("This build trusts only the certificate issued by your development computer. In the Android emulator use 10.0.2.2.",15));
+        box.addView(label("Version 1.3   ·   Test build   ·   HTTPS 5443",14));
+        box.addView(label("Live access requires the server paired with this build. To use a different development issuer, rebuild with its public certificate.",15));
     }
     private void open(String host){
-        origin=Endpoint.origin(host);
+        demo=host==null;
+        final boolean offline=demo;
+        origin=offline?SAMPLE_ORIGIN:Endpoint.origin(host);
+        final String allowedOrigin=origin;
+        hidden=false;
         root.removeAllViews();
         browser=new WebView(this);
         browser.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
@@ -94,7 +116,8 @@ public final class MainActivity extends Activity {
         WebSettings options=browser.getSettings();
         options.setJavaScriptEnabled(true);
         options.setAllowFileAccess(false);options.setAllowContentAccess(false);
-        options.setDomStorageEnabled(true);
+        options.setDomStorageEnabled(!offline);
+        options.setBlockNetworkLoads(offline);
         options.setGeolocationEnabled(false);
         options.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         options.setCacheMode(WebSettings.LOAD_NO_CACHE);
@@ -102,14 +125,26 @@ public final class MainActivity extends Activity {
         options.setJavaScriptCanOpenWindowsAutomatically(false);
         CookieManager.getInstance().setAcceptThirdPartyCookies(browser,false);
         browser.setWebViewClient(new WebViewClient(){
+            @Override public boolean onRenderProcessGone(WebView view,RenderProcessGoneDetail detail){
+                // The failed view cannot be reused, including to flush its history.
+                if(view!=browser)return true;
+                browser=null;
+                if(view.getParent() instanceof ViewGroup)((ViewGroup)view.getParent()).removeView(view);
+                view.destroy();
+                if(!isFinishing()&&!isDestroyed()){
+                    setup();
+                    Toast.makeText(MainActivity.this,"The page closed unexpectedly. Reopen it and check recent changes.",Toast.LENGTH_LONG).show();
+                }
+                return true;
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){
-                return !same(r.getUrl()) || r.getUrl().getPath().startsWith("/api/");
+                return !same(r.getUrl(),allowedOrigin) || r.getUrl().getPath().startsWith("/api/");
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest request){
                 Uri u=request.getUrl();
-                if(!same(u))return denied();
+                if(!same(u,allowedOrigin))return denied();
                 String name=u.getEncodedPath();
-                if(name.startsWith("/api/")&&!request.isForMainFrame())return null;
+                if(name.startsWith("/api/"))return offline||request.isForMainFrame()?denied():null;
                 if(!request.getMethod().equals("GET"))return denied();
                 String asset="index.html";
                 if(!request.isForMainFrame()){
@@ -121,7 +156,7 @@ public final class MainActivity extends Activity {
                     asset.endsWith(".png")?"image/png":asset.endsWith(".webp")?"image/webp":"text/html";
                 try{
                     Map<String,String> headers=new HashMap<>();
-                    headers.put("Content-Security-Policy","default-src 'none'; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'");
+                    headers.put("Content-Security-Policy","default-src 'none'; connect-src "+(offline?"'none'":"'self'")+"; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'");
                     headers.put("X-Content-Type-Options","nosniff");
                     headers.put("Cache-Control","no-store");
                     return new WebResourceResponse(type,type.startsWith("font/")?null:"UTF-8",200,"OK",headers,getAssets().open("public/"+asset));
@@ -135,6 +170,19 @@ public final class MainActivity extends Activity {
         });
         LinearLayout wrap=new LinearLayout(this);
         wrap.setOrientation(LinearLayout.VERTICAL);
+        if(offline){
+            LinearLayout bar=new LinearLayout(this);
+            bar.setGravity(Gravity.CENTER_VERTICAL);
+            bar.setBackgroundColor(Color.rgb(20,19,33));bar.setPadding(dp(10),dp(3),dp(8),dp(3));
+            TextView chip=label("DEMO",13);chip.setTextColor(Color.rgb(191,195,255));
+            bar.addView(chip,new LinearLayout.LayoutParams(0,-2,1));
+            Button roles=action("Switch role",false), exit=action("Exit demo",false);
+            roles.setOnClickListener(v->{
+                if(browser!=null&&demo)browser.evaluateJavascript("window.dispatchEvent(new Event('unipass-demo-switch'))",null);
+            });
+            exit.setOnClickListener(v->leaveDemo());
+            bar.addView(roles);bar.addView(exit);wrap.addView(bar);
+        }else{
         TextView connection=label("  UniPass    ·    "+host+"    ·    Change server  ",14);
         connection.setBackgroundResource(R.drawable.connection);
         connection.setGravity(Gravity.CENTER);connection.setMinHeight(dp(48));
@@ -142,14 +190,20 @@ public final class MainActivity extends Activity {
         connection.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("Change server?")
             .setMessage("Sign out first if connected. Changing servers removes the local session and unsaved entries.")
             .setNegativeButton("Cancel",null).setPositiveButton("Continue",(d,i)->{
-                closeWeb();CookieManager.getInstance().removeAllCookies(ok->setup());
+                closeWeb();getPreferences(0).edit().remove("server").apply();
+                CookieManager.getInstance().removeAllCookies(ok->{WebStorage.getInstance().deleteAllData();setup();});
             }).show());
         wrap.addView(connection);
+        }
         wrap.addView(browser,new LinearLayout.LayoutParams(-1,0,1));
         root.addView(wrap);
         browser.loadUrl(origin+"/login");
     }
-    private boolean same(Uri uri){return ("https".equals(uri.getScheme())&&origin.equals("https://"+uri.getEncodedAuthority()));}
+    private void leaveDemo(){
+        closeWeb();
+        setup();
+    }
+    private boolean same(Uri uri,String origin){return ("https".equals(uri.getScheme())&&origin.equals("https://"+uri.getEncodedAuthority()));}
     private WebResourceResponse denied(){return new WebResourceResponse("text/plain","utf-8",403,"Forbidden",Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));}
     private void closeWeb(){
         if(browser!=null){
@@ -164,9 +218,13 @@ public final class MainActivity extends Activity {
         if(v==null){super.onBackPressed();return;}
         v.evaluateJavascript("(()=>{if(document.querySelector('[role=dialog],[role=menu]'))return 'dismiss'; if(/\\/(dashboard|login|session-expired)$/.test(location.pathname))return 'exit';return 'back'})()",s->{
             if(v!=browser)return;
+            if(s==null)return;
             if(s.contains("dismiss")){v.dispatchKeyEvent(new KeyEvent(0,KeyEvent.KEYCODE_ESCAPE));v.dispatchKeyEvent(new KeyEvent(1,KeyEvent.KEYCODE_ESCAPE));}
             else if(s.contains("back") && v.canGoBack())v.goBack();
-            else moveTaskToBack(true);
+            else if(demo){
+                if(v.getUrl()!=null&&v.getUrl().endsWith("/login"))leaveDemo();
+                else v.evaluateJavascript("window.dispatchEvent(new Event('unipass-demo-switch'))",null);
+            }else moveTaskToBack(true);
         });
     }
     @Override protected void onPause(){
@@ -177,6 +235,7 @@ public final class MainActivity extends Activity {
         super.onResume();
         if(browser!=null && hidden){
             hidden=false;
+            if(demo){browser.onResume();browser.setVisibility(View.VISIBLE);return;}
             // Destroy any private pixels before a new session check. A visual-state
             // callback on the previous WebView can fire before navigation commits.
             String host=Uri.parse(origin).getHost();
