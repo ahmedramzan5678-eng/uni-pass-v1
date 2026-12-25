@@ -1,11 +1,11 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.unipass.app" android:versionName="1.1.0" android:versionCode="3">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.unipass.app" android:versionName="1.3.0" android:versionCode="5">
   <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="36"/>
   <uses-permission android:name="android.permission.INTERNET"/>
-  <application android:label="UniPass" android:icon="@mipmap/launcher" android:roundIcon="@mipmap/launcher"
+  <application android:label="UniPass Pilot" android:icon="@mipmap/launcher" android:roundIcon="@mipmap/launcher"
       android:theme="@style/UniPass" android:allowBackup="false" android:usesCleartextTraffic="false"
       android:networkSecurityConfig="@xml/network_security_config" android:enableOnBackInvokedCallback="false"
-      android:debuggable="true">
-    <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize"
+      android:debuggable="false">
+    <activity android:name="com.unipass.app.MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize"
         android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|uiMode">
       <intent-filter>
         <action android:name="android.intent.action.MAIN"/>
