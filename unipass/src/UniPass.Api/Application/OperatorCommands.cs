@@ -1,4 +1,6 @@
 using System.Text;
+using Microsoft.EntityFrameworkCore;
+using UniPass.Api.Data;
 using UniPass.Api.Contracts;
 using UniPass.Api.Domain;
 
@@ -6,7 +8,7 @@ namespace UniPass.Api.Application;
 
 internal static class OperatorCommands
 {
-    public static readonly string[] Names = ["--seed-demo", "--bootstrap-admin", "--issue-recovery","--collect-invitation"];
+    public static readonly string[] Names = ["--seed-demo", "--bootstrap-admin", "--issue-recovery","--collect-invitation", "--email-recovery", "--record-bounce"];
 
     public static async Task RunAsync(WebApplication app, string command)
     {
@@ -19,6 +21,19 @@ internal static class OperatorCommands
         }
         if (Console.IsInputRedirected || Console.IsOutputRedirected)
             throw new InvalidOperationException("An interactive operator console is required.");
+        if (command == "--record-bounce")
+        {
+            Console.Write("Verified provider bounce, X-UniPass-Delivery ID: ");
+            var id = Guid.Parse(Console.ReadLine() ?? "");
+            var db = services.GetRequiredService<UniPassDbContext>();
+            var row = await db.Invitations.SingleAsync(x => x.DeliveryId == id && x.Status == "Pending"
+                && (x.DeliveryState == "Accepted" || x.DeliveryState == "Unconfirmed"));
+            MailOutbox.Finish(row, "Bounced");
+            services.GetRequiredService<AuditLog>().Record(AuditAction.InvitationBounced, "Invitation", row.Id);
+            await db.SaveChangesAsync();
+            Console.WriteLine("Bounce recorded. Review the recipient before resending or revoking.");
+            return;
+        }
         Console.Write("Verified account email: ");
         var email = Console.ReadLine() ?? "";
         if (command == "--collect-invitation")
@@ -26,6 +41,17 @@ internal static class OperatorCommands
             var code=await services.GetRequiredService<DevelopmentMailbox>().CollectAsync(email);
             Console.WriteLine("Development only. Hand to the verified recipient privately. Use /activate.");
             Console.WriteLine(code);
+            return;
+        }
+        if (command == "--email-recovery")
+        {
+            if (!services.GetRequiredService<MailOptions>().Permits(email))
+                throw new InvalidOperationException("Delivery is unavailable for this recipient.");
+            var token = await services.GetRequiredService<Sessions>().IssueRecoveryAsync(email, default);
+            var result = await services.GetRequiredService<ICampusMail>().SendAsync(Guid.NewGuid(), email, token, true, default);
+            if (result != SendOutcome.Accepted)
+                throw new InvalidOperationException("Recovery delivery unconfirmed.");
+            Console.WriteLine("Relay accepted the recovery message. Check recipient delivery.");
             return;
         }
         if (command == "--issue-recovery")

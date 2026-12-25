@@ -1,5 +1,6 @@
 using System.Data;
 using System.Text;
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using UniPass.Api.Contracts;
 using UniPass.Api.Data;
@@ -10,7 +11,27 @@ namespace UniPass.Api.Application;
 
 public sealed class CardService(UniPassDbContext db, DemoPolicy policy, TimeProvider time, AuditLog audit)
 {
-    internal static byte[] Identifier(string code) => Encoding.ASCII.GetBytes(code);
+    // Validate at the service boundary too. A physical UID is never a simulator credential.
+    internal static byte[] Identifier(string code)
+    {
+        if (string.IsNullOrEmpty(code) || !Regex.IsMatch(code, CardInput.DemoCodePattern))
+            throw new ApiException(400);
+        return Encoding.ASCII.GetBytes(code);
+    }
+
+    internal static (string Status, bool EndAssignment) Transition(string current, string requested)
+    {
+        if (current is not ("Active" or "Suspended" or "Inactive") || current == requested)
+            throw new ApiException(409);
+        return requested switch
+        {
+            "Revoked" => ("Retired", true),
+            "Released" => ("Inactive", true),
+            "Lost" or "Replaced" => (requested, true),
+            "Active" or "Suspended" or "Inactive" => (requested, false),
+            _ => throw new ApiException(400)
+        };
+    }
 
     public async Task<CardInfo> IssueAsync(IssueCard request, CancellationToken ct)
     {
@@ -46,14 +67,14 @@ public sealed class CardService(UniPassDbContext db, DemoPolicy policy, TimeProv
         policy.RequireDemo();
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         var card = await db.RfidCards.SingleOrDefaultAsync(x => x.Id == id, ct) ?? throw new KeyNotFoundException();
-        if (!Encoding.ASCII.GetString(card.Identifier).StartsWith("DEMO-", StringComparison.Ordinal))
+        if (!Regex.IsMatch(Encoding.ASCII.GetString(card.Identifier), CardInput.DemoCodePattern))
             throw new ApiException(403);
         var link = await db.CardAssignments.SingleOrDefaultAsync(x => x.CardId == id && x.EndedUtc == null, ct);
-        if (link == null || card.Status is "Replaced" or "Lost" or "Retired" || card.Status == input.Status)
-            throw new ApiException(409);
+        if (link == null) throw new ApiException(409);
+        var change = Transition(card.Status, input.Status);
         if (input.Status == "Active" && !await policy.EligibleAsync(link.StudentId, ct)) throw new ApiException(403);
-        card.Status = input.Status switch { "Revoked" => "Retired", "Released" => "Inactive", _ => input.Status };
-        if (input.Status is "Lost" or "Revoked" or "Released" or "Replaced")
+        card.Status = change.Status;
+        if (change.EndAssignment)
             link.EndedUtc = time.GetUtcNow().UtcDateTime;
         audit.Record(input.Status == "Released" ? AuditAction.CardReleased : AuditAction.CardStatusChanged,
             "Card." + card.Status, id);

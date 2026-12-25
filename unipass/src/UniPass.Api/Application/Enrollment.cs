@@ -24,9 +24,21 @@ public sealed class Enrollment(UniPassDbContext db, DemoPolicy policy, IFaceVeri
         await RequireEligibleAsync(student, ct);
         var input = await CaptureInput.ReadAsync(request, ct);
         var revision = Guid.NewGuid();
-        var feature = await verifier.EnrollAsync(input, revision, ct);
-        var encrypted = Protector(student, revision).Protect(MemoryMarshal.AsBytes(feature.AsSpan()).ToArray());
-        Array.Clear(feature);
+        byte[] encrypted;
+        float[]? feature = null;
+        byte[]? raw = null;
+        try
+        {
+            feature = await verifier.EnrollAsync(input, revision, ct);
+            raw = MemoryMarshal.AsBytes(feature.AsSpan()).ToArray();
+            encrypted = Protector(student, revision).Protect(raw);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(input);
+            if (feature != null) Array.Clear(feature);
+            if (raw != null) CryptographicOperations.ZeroMemory(raw);
+        }
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         await RequireEligibleAsync(student, ct);
         if (await db.FaceReferences.AnyAsync(f => f.StudentId == student, ct)) throw new ApiException(409);

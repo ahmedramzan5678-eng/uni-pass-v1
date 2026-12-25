@@ -105,7 +105,8 @@ public sealed class StationService(UniPassDbContext db, Devices devices, DemoPol
         var capture = await CaptureInput.ReadAsync(request, ct);
         // Claim once using SQL rowversion, without holding locks during private inference.
         attempt.State = AttemptState.Processing;
-        await db.SaveChangesAsync(ct);
+        try { await db.SaveChangesAsync(ct); }
+        catch { Array.Clear(capture); throw; }
         db.ChangeTracker.Clear();
         CaptureReceipt receipt;
         try
