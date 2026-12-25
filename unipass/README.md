@@ -1,6 +1,8 @@
 # UniPass
 
-## Current local build · 15 December 2026
+For the 1.3.0 evaluation build, current tests and RFID limitations, start with [the handoff](../PROJECT-STATUS.md). The sections below record the previous baseline.
+
+## Earlier local build · 15 December 2026
 
 Use LOCAL_STARTUP_GUIDE.md with the prepared seven-migration UniPassFrontendTest catalog. Android v1.1.0 (code 3) is a controlled debug build. Start-UniPass.bat opens local services, Start-UniPass-Mobile.bat adds scoped HTTPS, and Stop-UniPass.bat signals the owned launcher. See docs/Android and PRE_HARDWARE_COMPLETION_REPORT.md. Earlier milestones below are historical.
 

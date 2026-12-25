@@ -12,7 +12,7 @@ Close the desktop instance first using Stop-UniPass.bat. Double-click Start-UniP
 
 Double-click Start-UniPass.bat on the prepared workstation, wait for readiness, then open http://127.0.0.1:5173. Stop-UniPass.bat signals only the current UniPass launcher. Wait for the child shutdown message before starting another instance. For Android, use the PowerShell command and private-network controls in docs/Android/ANDROID_BACKEND_CONNECTION_GUIDE.md. The liveness and readiness paths are /api/health/live and /api/health/ready. The private verifier stays on loopback port 5001.
 
-Use PowerShell 7 and the existing Windows checkout. The launcher checks local SQL Express, seven migrations, models, executables, ports, readiness and the frontend proxy. It never provisions accounts or upgrades a database. Keep the original model files and the permitted test fixture in the local checkout. They are excluded from the portable source archive. Verify both models against models/face/MODEL_MANIFEST.md.
+Use PowerShell 7 and the existing Windows checkout. The launcher checks local SQL Express, eight migrations through 20261225191056_InvitationDispatch, models, executables, ports, readiness and the frontend proxy. It never provisions accounts or upgrades a database. Keep the original model files and the permitted test fixture in the local checkout. They are excluded from the portable source archive. Verify both models against models/face/MODEL_MANIFEST.md.
 
 ## Install or refresh dependencies
 

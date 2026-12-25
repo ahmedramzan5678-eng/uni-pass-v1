@@ -24,7 +24,8 @@ SET NOCOUNT ON;
 IF LOWER(CONVERT(nvarchar(256),SERVERPROPERTY('MachineName')))<>LOWER(HOST_NAME()) OR SERVERPROPERTY('InstanceName')<>'SQLEXPRESS'
  OR DB_NAME() COLLATE Latin1_General_100_BIN2<>N'UniPassFrontendTest'
  OR NOT EXISTS(SELECT * FROM __EFMigrationsHistory WHERE MigrationId='20261214184554_CampusLinks')
- OR (SELECT COUNT(*) FROM __EFMigrationsHistory)<>7 THROW 50001,'Review test target and migrations',1;
+ OR NOT EXISTS(SELECT * FROM __EFMigrationsHistory WHERE MigrationId='20261225191056_InvitationDispatch')
+ OR (SELECT COUNT(*) FROM __EFMigrationsHistory)<>8 THROW 50001,'Review test target and migrations',1;
 SELECT DB_NAME() AS IsolatedCatalog;
 '@
 & sqlcmd -b -S '.\SQLEXPRESS' -E -C -W -d UniPassFrontendTest -Q $check
