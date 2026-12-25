@@ -1,3 +1,4 @@
+import { offlineDemo } from '@/demo/mode'
 import Portal from '@/features/portal/Portal'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
@@ -270,7 +271,7 @@ export default function People({ section }: { section: string }) {
   return (
     <div className="stack">
       <h1>{user ? 'User' : student ? 'Student' : 'Teacher'} management</h1>
-      {user && <Lookup />}
+      {user && !offlineDemo && <Lookup />}
       <Portal section={section} />
       <Guide
         title="Account and record services"
