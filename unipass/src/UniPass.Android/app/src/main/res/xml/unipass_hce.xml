@@ -1,0 +1,6 @@
+<host-apdu-service xmlns:android="http://schemas.android.com/apk/res/android"
+ android:description="@string/tap_name" android:requireDeviceUnlock="true">
+ <aid-group android:category="other" android:description="@string/tap_name">
+  <aid-filter android:name="F0554E495041535301"/>
+ </aid-group>
+</host-apdu-service>
