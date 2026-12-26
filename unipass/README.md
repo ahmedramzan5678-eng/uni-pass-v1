@@ -1,3 +1,5 @@
+For Android 1.4.0, see the [phone demo](../PHONE-DEMO.md).
+
 # UniPass
 
 For the 1.3.0 evaluation build, current tests and RFID limitations, start with [the handoff](../PROJECT-STATUS.md). The sections below record the previous baseline.
