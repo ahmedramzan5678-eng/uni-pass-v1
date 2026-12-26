@@ -69,7 +69,7 @@ const { createHash } = require('node:crypto')
     '</script><!-- ' +
     licences.join('\n').replaceAll('--', '- -') +
     ' --></body></html>'
-  const filename = path.resolve(__dirname, '../build/UniPass-Offline-1.3.0.html')
+  const filename = path.resolve(__dirname, '../build/UniPass-Offline-1.4.0.html')
   await fs.mkdir(path.dirname(filename), { recursive: true })
   await fs.writeFile(filename, html)
   console.log('Created', filename, Buffer.byteLength(html), 'bytes')

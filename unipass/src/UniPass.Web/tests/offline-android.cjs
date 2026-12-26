@@ -6,7 +6,7 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const standalone = process.env.STANDALONE === '1'
 const local = require('node:url').pathToFileURL(
-  path.resolve(__dirname, '../build/UniPass-Offline-1.3.0.html'),
+  path.resolve(__dirname, '../build/UniPass-Offline-1.4.0.html'),
 ).href
 const dist = path.resolve(__dirname, '../dist')
 const origin = 'https://demo.unipass.invalid'
@@ -111,11 +111,59 @@ const prefixes = {
       if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1))
         failures.push([role, key, 'overflow'])
     }
+    if (process.env.TAP) {
+      const mode = process.env.TAP
+      await p.addInitScript((method) => {
+        let pending = method
+        window.UniPassTap = {
+          take() {
+            const v = pending
+            pending = null
+            return v
+          },
+        }
+      }, mode)
+    }
     await p.goto(standalone ? local : origin + '/login')
     await p.getByText('Explore campus', { exact: true }).waitFor()
     const shot = async (name) => {
       if (process.env.SHOTS)
         await p.screenshot({ path: path.join(process.env.SHOTS, name + '.png') })
+    }
+    if (process.env.TAP) {
+      const mode = process.env.TAP
+      if (['QR', 'NFC'].includes(mode)) {
+        await p
+          .getByText(mode + ' + face check · CS-204 marked Present.', { exact: false })
+          .waitFor()
+        await select('Student')
+        await go('Student', 'notifications')
+        assert.equal(
+          await p
+            .getByText('CS-204 · Present · ' + mode + ' + face check', { exact: true })
+            .count(),
+          1,
+        )
+        await select('Administrator')
+        await go('Administrator', 'attendance')
+        await p.getByText(/Present recorded once/).waitFor()
+        assert.equal(await p.getByRole('button', { name: 'Scan sample card' }).count(), 0)
+        await select('Student')
+        await go('Student', 'notifications')
+        assert.equal(
+          await p
+            .getByText('CS-204 · Present · ' + mode + ' + face check', { exact: true })
+            .count(),
+          1,
+        )
+      } else {
+        await select('Administrator')
+        await go('Administrator', 'attendance')
+        await p.getByText('Scan sample card', { exact: true }).waitFor()
+      }
+      assert.deepEqual(failures, [])
+      console.log('Tap receipt test passed', mode)
+      return
     }
     await shot('roles')
     let checked = 0
