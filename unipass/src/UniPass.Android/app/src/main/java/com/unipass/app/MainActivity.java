@@ -67,7 +67,11 @@ public final class MainActivity extends Activity {
         box.addView(label("UniPass",34));
         TextView subtitle=label("UET Lahore   /   Campus portal",16);
         subtitle.setTextColor(Color.rgb(204,199,255));box.addView(subtitle);
-        Button sample=action("Explore offline demo",true);
+        Button tap=action("Phone-to-phone demo",true);
+        tap.setOnClickListener(v->launchTap());
+        box.addView(tap,new LinearLayout.LayoutParams(-1,-2));
+        box.addView(label("NFC card, reader and QR backup. Works offline.",15));
+        Button sample=action("Explore offline demo",false);
         sample.setOnClickListener(v->open(null));
         LinearLayout.LayoutParams sampleSize=new LinearLayout.LayoutParams(-1,-2);
         sampleSize.setMargins(0,dp(20),0,dp(4));box.addView(sample,sampleSize);
@@ -100,8 +104,19 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams connectSize=new LinearLayout.LayoutParams(-1,-2);
         connectSize.setMargins(0,dp(14),0,dp(20));
         box.addView(next,connectSize);
-        box.addView(label("Version 1.3   ·   Test build   ·   HTTPS 5443",14));
+        box.addView(label("Version 1.4   ·   Test build   ·   HTTPS 5443",14));
         box.addView(label("Live access requires the server paired with this build. To use a different development issuer, rebuild with its public certificate.",15));
+    }
+    private String receipt;
+    private void launchTap(){
+        startActivityForResult(new Intent(this,TapActivity.class),74);
+    }
+    public static final class DemoReceipt {
+        private String value;
+        DemoReceipt(String mode){value=mode;}
+        @JavascriptInterface public synchronized String take(){
+            String result=value; value=null; return result;
+        }
     }
     private void open(String host){
         demo=host==null;
@@ -163,6 +178,8 @@ public final class MainActivity extends Activity {
                 }catch(IOException e){return denied();}
             }
         });
+        if(offline && receipt!=null)browser.addJavascriptInterface(new DemoReceipt(receipt),"UniPassTap");
+        receipt=null;
         browser.addJavascriptInterface(new Reports(),"UniPassFiles");
         browser.setWebChromeClient(new WebChromeClient(){
             @Override public boolean onConsoleMessage(ConsoleMessage m){return true;}
@@ -193,6 +210,8 @@ public final class MainActivity extends Activity {
                 closeWeb();getPreferences(0).edit().remove("server").apply();
                 CookieManager.getInstance().removeAllCookies(ok->{WebStorage.getInstance().deleteAllData();setup();});
             }).show());
+        connection.setOnLongClickListener(v->{launchTap();return true;});
+        connection.setText("  "+host+"   ·   Change server   ·   Hold for demo  ");
         wrap.addView(connection);
         }
         wrap.addView(browser,new LinearLayout.LayoutParams(-1,0,1));
@@ -268,6 +287,17 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int code,int result,Intent data){
         super.onActivityResult(code,result,data);
+        if(code==74){
+            if(result==RESULT_OK && data!=null){
+                String source=data.getStringExtra("mode");
+                if("NFC".equals(source)||"QR".equals(source)){
+                    closeWeb();
+                    receipt=source;
+                    open(null);
+                }
+            }
+            return;
+        }
         if(code!=SAVE)return;
         if(result!=RESULT_OK||pending==null||data==null||data.getData()==null){
             clearPending(); feedback("No report saved.");return;
