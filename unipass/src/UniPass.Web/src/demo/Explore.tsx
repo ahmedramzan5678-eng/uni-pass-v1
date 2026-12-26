@@ -1,7 +1,7 @@
 import { ArrowUpRight, BookOpen, GraduationCap, Library, ShieldCheck, Users } from 'lucide-react'
 import type { Account } from '@/features/authentication/session'
 import { Brand } from '@/app/Brand'
-import { choose } from './campus'
+import { choose, tapMode } from './campus'
 import './explore.css'
 const journeys = [
   ['Student', GraduationCap, 'Pass, timetable, leave and attendance'],
@@ -18,8 +18,9 @@ export default function Explore({ onSelect }: { onSelect: (a: Account) => void }
         <span>OFFLINE DEMO</span>
         <h1>Explore campus</h1>
         <p>
-          Pick a role. Try sending a leave request as a student, then switch to Administrator to
-          review it.
+          {tapMode
+            ? tapMode + ' + face check · CS-204 marked Present. Open Student, then Notifications.'
+            : 'Pick a role. Try sending a leave request as a student, then switch to Administrator to review it.'}
         </p>
       </div>
       <div className="journeys">

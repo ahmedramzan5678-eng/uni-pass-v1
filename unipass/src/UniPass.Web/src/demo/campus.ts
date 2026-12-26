@@ -1,3 +1,4 @@
+import { offlineDemo } from './mode'
 import { SampleStation } from './station'
 import { roles, type Role, prefixes } from '@/app/navigation'
 import type { Account } from '@/features/authentication/session'
@@ -248,6 +249,11 @@ function notify(
     row(++sequence, title, detail, 'Unread', { owner, relatedArea, relatedId }),
   )
 }
+// Only the isolated offline WebView exposes this one-shot receipt.
+const bridge = (window as Window & { UniPassTap?: { take: () => string | null } }).UniPassTap
+const result = offlineDemo ? bridge?.take() : null
+export const tapMode = result === 'NFC' || result === 'QR' ? result : null
+const originLabel = tapMode ? tapMode + ' + face check' : 'RFID simulation'
 export const station = new SampleStation(() => {
   const when = iso()
   const id = uid(++sequence)
@@ -263,7 +269,7 @@ export const station = new SampleStation(() => {
   }
   lessons.push(lesson)
   table.sessions.unshift(
-    row(19, 'CS-204', 'RFID simulation', 'In progress', {
+    row(19, 'CS-204', originLabel, 'In progress', {
       when,
       until: lesson.endUtc,
       term: 'Fall',
@@ -278,7 +284,7 @@ export const station = new SampleStation(() => {
     status: 'Present',
     mode: 'Demo',
   })
-  const mark = row(id, 'CS-204', 'DEMO-CS-001 · RFID simulation', 'Present', {
+  const mark = row(id, 'CS-204', 'DEMO-CS-001 · ' + originLabel, 'Present', {
     when,
     term: 'Fall',
     course: 'CS-204',
@@ -286,8 +292,13 @@ export const station = new SampleStation(() => {
   table.marks.unshift(mark)
   table.effective.unshift({ ...mark })
   table.audit.unshift(row(++sequence, 'Attendance recorded', 'Sample station · CS-204', 'Sample'))
-  notify('Student', 'Attendance', 'CS-204 · Present · RFID simulation', 'marks', id)
+  notify('Student', 'Attendance', 'CS-204 · Present · ' + originLabel, 'marks', id)
 })
+if (tapMode) {
+  const time = Date.now()
+  station.scan(time)
+  station.verify(time, true)
+}
 function write(endpoint: string, body: Fields, role: Role) {
   const value = (key: string) => String(body[key] ?? '').trim()
   const need = (area: string, statuses?: string[]) => {
