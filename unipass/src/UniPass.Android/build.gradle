@@ -1,4 +1,4 @@
-// Use the installed Android SDK with no runtime or plugin downloads.
+// Use the installed Android SDK. The build helper downloads and verifies the two mobile libraries.
 tasks.register('assembleDebug', Exec) {
     workingDir projectDir
     commandLine 'pwsh', '-NoProfile', '-File', 'Build-Debug.ps1'
