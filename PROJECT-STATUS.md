@@ -1,4 +1,25 @@
-# UniPass 1.3.0 · Engineering handoff
+# UniPass 1.4.0 · Android pilot
+
+26 December 2026 · Offline phone demonstration
+
+[Walkthrough and device checklist](PHONE-DEMO.md)
+
+* Native Android NFC-A / ISO-DEP reader mode and a foreground, unlocked, non-payment HostApduService exchange one fictional pass. The app checks NFC and HCE separately. QR scanning works independently. NFC and camera hardware are optional for opening the existing portal.
+* The reader captures individual frames on request. It uses YuNet and SFace locally with a demonstration cosine threshold of 0.50. The reader's native flow can transfer one successful result into its isolated offline WebView. No access to live campus records or phone-to-phone backend sync is provided.
+* Verified in software with 113 Java assertions, 16 endpoint examples, 32 web unit tests, lint, formatting, build, both versions of the Chromium five-role journey, a mocked native receipt for each method and an invalid result, and failure and reconnect scenarios. Synthetic desktop OpenCV checks covered an illustration and blank frame. Physical NFC, camera, Android permission behavior, native JNI execution, device installation and accuracy remain unverified.
+* On Linux build the web portal, verify the two face models with the existing helper, then run `bash test-mobile.sh` and `bash Build-Evaluation.sh` in unipass/src/UniPass.Android with the SDK and signing environment below. The scripts verify OpenCV Android 4.12.0 and ZXing Core 3.5.3 from Maven Central. Licenses are in app/src/main/assets/notices. The updated Windows debug path is untested. No Windows installation was changed.
+* For each of NFC, QR and INVALID set TAP to that value when running `node tests/offline-android.cjs` in the web project after building. Omit TAP for the full offline simulator suite.
+* No migration beyond InvitationDispatch is required. The server and Python service are unchanged from 1.3. See the earlier test record below. Windows, device acceptance and real deployment remain separate.
+
+Pilot 1.4.0 APK SHA-256
+
+`668d01cd86d31d994362445ce13a52592e1d61aa3bdb7550b395fa836e537ee1`
+
+The APK has the same signing certificate as Pilot 1.3.0. The signing key is excluded.
+
+---
+
+## Historical baseline · UniPass 1.3.0
 
 26 December 2026 · Evaluation only
 

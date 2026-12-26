@@ -1,14 +1,14 @@
-# Try UniPass 1.3.0
+# Try UniPass 1.4.0
 
 ## Android
 
-Use `UniPass-Deliverables/Android/UniPass-1.3.0.apk` in the delivery ZIP or the matching separate APK. It is a signed evaluation package for Android 9 or later with a current Android System WebView. It uses the package ID `com.unipass.app.pilot`. The earlier app can remain installed. Look for **UniPass Pilot** in the launcher. This evaluation build uses a new signing identity. The new one opens with **Explore offline demo**.
+Use `UniPass-Deliverables/Android/UniPass-1.4.0.apk` in the delivery ZIP or the matching separate APK. It is a signed evaluation package for Android 9 or later with a current Android System WebView. It uses the package ID `com.unipass.app.pilot`. This replaces Pilot 1.3.0 and can coexist with the older Lab package. Look for **UniPass Pilot** in the launcher. The package includes ARM64 and ARMv7 native libraries. Start with [Phone-to-phone demo](PHONE-DEMO.md) for a real NFC transfer, or **Explore offline demo** for the simulated five-role walkthrough.
 
 Choose that button and select a role. Use the top bar to switch roles. No server, login or campus Wi-Fi is needed in the demo. A native device launch still needs confirmation.
 
 ## Computer
 
-Open `UniPass-Offline-1.3.0.html` from the delivery ZIP or the separate download in a current browser. Open the account menu to switch roles. This self-contained copy uses sample data and blocks network calls. The local browser must allow JavaScript. It needs no Windows installation.
+Open `UniPass-Offline-1.4.0.html` from the delivery ZIP or the separate download in a current browser. Open the account menu to switch roles. This self-contained copy uses sample data and blocks network calls. The local browser must allow JavaScript. It needs no Windows installation.
 
 ## Five-minute walkthrough
 
